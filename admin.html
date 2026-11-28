@@ -357,7 +357,7 @@
         <h2>Crear Nuevo Código de Un Solo Uso</h2>
         <div class="field">
           <label for="app-url">Enlace público de tu aplicación (para el mensaje de WhatsApp)</label>
-          <input id="app-url" type="url" placeholder="https://tu-usuario.github.io/recetario-app/" />
+          <input id="app-url" type="url" placeholder="https://alfapar64-code.github.io/recetario-app/" />
         </div>
 
         <div class="form-grid">
@@ -452,7 +452,7 @@
     }
 
     function construirMensajeWhatsApp(codigo) {
-      let base = inputUrl.value.trim() || "https://TU-USUARIO.github.io/recetario-app/";
+      let base = inputUrl.value.trim() || "https://alfapar64-code.github.io/recetario-app/";
       if (!base.endsWith("/") && !base.endsWith(".html")) base += "/";
       const enlaceDirecto = base + "?codigo=" + encodeURIComponent(codigo);
 
@@ -463,19 +463,17 @@
         "🔗 *Enlace de acceso:* " + enlaceDirecto,
         "🔑 *Tu código personal (uso único):* *" + codigo + "*",
         "",
-        "⚠️ *Importante:* Tu código funciona *una sola vez* y queda vinculado al teléfono donde lo actives. Abre el enlace directamente en *Chrome* (Android) o *Safari* (iPhone).",
+        "⚠️ *Importante:* Tu código funciona *una sola vez* y queda vinculado al teléfono donde lo actives.",
         "",
-        "📱 *Cómo instalar en Android (Chrome):*",
-        "1. Abre el enlace en Google Chrome.",
-        "2. Pulsa *Activar Acceso* (el código ya aparece cargado).",
-        "3. Toca los tres puntitos (⋮) arriba a la derecha.",
-        "4. Elige *Agregar a la pantalla principal* o *Instalar aplicación*.",
+        "📱 *Si tienes Android (Chrome):*",
+        "1. Abre el enlace en *Google Chrome* (si se abre dentro de WhatsApp, toca los tres puntitos ⋮ arriba y elige *Abrir en Chrome*).",
+        "2. Pulsa *Activar Acceso* (tu código ya aparece cargado).",
+        "3. Toca el botón verde *Instalar* en el menú principal para agregar el ícono.",
         "",
-        "🍎 *Cómo instalar en iPhone (Safari):*",
-        "1. Abre el enlace desde Safari.",
-        "2. Pulsa *Activar Acceso*.",
-        "3. Toca el botón *Compartir* (cuadrado con flecha hacia arriba).",
-        "4. Selecciona *Agregar a inicio* y confirma en *Agregar*."
+        "🍎 *Si tienes iPhone (Safari):*",
+        "1. Abre el enlace en *Safari* (toca la brújula abajo a la derecha si estás en WhatsApp).",
+        "2. *Antes de ingresar tu código*, toca el botón *Compartir* (cuadrado con flecha hacia arriba), elige *Agregar a inicio* (con *Abrir como app web* activado) y pulsa *Agregar*.",
+        "3. Abre el ícono nuevo de *Recetario* desde tu pantalla de inicio, ingresa tu código *" + codigo + "* y pulsa *Activar Acceso*."
       ].join("\n");
     }
 

@@ -8,6 +8,7 @@
     <!-- Configuración PWA para instalación en Android y iPhone -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2e7d32">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Recetario">
@@ -215,8 +216,9 @@
             display: none;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: 18px;
             z-index: 100;
+            overflow-y: auto;
         }
 
         .overlay.visible {
@@ -230,32 +232,32 @@
 
         .modal-card {
             width: 100%;
-            max-width: 350px;
+            max-width: 360px;
             background: var(--color-blanco);
             border-radius: 22px;
-            padding: 30px 24px;
+            padding: 28px 22px;
             text-align: center;
             box-shadow: 0 14px 36px rgba(0, 0, 0, 0.26);
         }
 
         .modal-card .logo-placeholder {
-            width: 104px;
-            height: 104px;
-            margin-bottom: 14px;
+            width: 96px;
+            height: 96px;
+            margin-bottom: 12px;
             border: 3px solid var(--color-secundario);
         }
 
         .modal-card h2 {
             color: var(--color-primario);
-            font-size: 1.3rem;
+            font-size: 1.28rem;
             margin-bottom: 8px;
         }
 
         .modal-card p {
             color: #555;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             line-height: 1.45;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
         }
 
         .install-steps {
@@ -263,18 +265,98 @@
             background: #f4f7f6;
             border-radius: 14px;
             padding: 14px 16px 14px 30px;
-            margin-bottom: 18px;
-            font-size: 0.88rem;
+            margin-bottom: 16px;
+            font-size: 0.85rem;
             color: #333;
-            line-height: 1.5;
+            line-height: 1.48;
         }
 
         .install-steps li {
-            margin-bottom: 6px;
+            margin-bottom: 7px;
         }
 
         .install-steps li:last-child {
             margin-bottom: 0;
+        }
+
+        .warning-banner {
+            display: none;
+            text-align: left;
+            background: #fff8e1;
+            border: 1px solid #ffe082;
+            color: #6d4c00;
+            border-radius: 12px;
+            padding: 11px 12px;
+            font-size: 0.82rem;
+            line-height: 1.4;
+            margin-bottom: 14px;
+        }
+
+        .warning-banner.visible {
+            display: block;
+        }
+
+        .ios-preinstall {
+            display: none;
+            text-align: center;
+        }
+
+        .ios-preinstall.visible {
+            display: block;
+        }
+
+        .ios-code-box {
+            display: none;
+            background: #edf7ee;
+            border: 1.5px solid #a5d6a7;
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 14px;
+        }
+
+        .ios-code-box.visible {
+            display: block;
+        }
+
+        .ios-code-label {
+            font-size: 0.76rem;
+            color: #2e7d32;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .ios-code-value {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #1b5e20;
+            margin-bottom: 8px;
+        }
+
+        .secondary-btn {
+            background: #e8f5e9;
+            color: #1b5e20;
+            border: 1px solid #a5d6a7;
+            border-radius: 20px;
+            padding: 7px 14px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .link-btn {
+            background: none;
+            border: none;
+            color: #5c7060;
+            font-size: 0.8rem;
+            text-decoration: underline;
+            cursor: pointer;
+            margin-top: 8px;
+            display: inline-block;
+        }
+
+        .hidden {
+            display: none !important;
         }
 
         .code-input {
@@ -352,8 +434,30 @@
             <div class="logo-placeholder">
                 <img src="logo.jpg" alt="Logo Recetario Saludable">
             </div>
-            <h2>Acceso Exclusivo</h2>
-            <p>Ingresa tu código personal de un solo uso para activar el recetario en este dispositivo.</p>
+            <h2 id="lock-title">Acceso Exclusivo</h2>
+            <p id="lock-desc-default">Ingresa tu código personal de un solo uso para activar el recetario en este dispositivo.</p>
+
+            <!-- Paso previo automático solo para iPhone antes de instalar -->
+            <div id="ios-preinstall-box" class="ios-preinstall">
+                <p id="ios-preinstall-intro">En iPhone, primero agrega el ícono a tu pantalla de inicio y luego activa tu código desde allí para no perder tu acceso.</p>
+
+                <div id="ios-code-box" class="ios-code-box">
+                    <div class="ios-code-label">Tu código personal (tenlo listo):</div>
+                    <div id="ios-code-value" class="ios-code-value"></div>
+                    <button id="btn-copiar-codigo-ios" type="button" class="secondary-btn">Copiar código</button>
+                </div>
+
+                <ol id="ios-preinstall-steps" class="install-steps"></ol>
+
+                <button id="btn-ios-continuar-navegador" type="button" class="link-btn">
+                    Ya estoy en el ícono o prefiero activar aquí en el navegador
+                </button>
+            </div>
+
+            <!-- Aviso para Android abierto dentro del visor interno de WhatsApp -->
+            <div id="inapp-warning" class="warning-banner">
+                <strong>Recomendación para instalar:</strong> estás dentro del navegador interno de WhatsApp. Toca los <strong>tres puntitos (⋮)</strong> arriba a la derecha y elige <strong>Abrir en Chrome</strong> antes de activar tu código.
+            </div>
 
             <form id="form-codigo">
                 <input
@@ -368,7 +472,7 @@
                 <button id="btn-validar-codigo" type="submit" class="primary-btn">Activar Acceso</button>
             </form>
 
-            <p class="lock-note">Tu código queda vinculado a este teléfono tras la activación.</p>
+            <p id="lock-note-default" class="lock-note">Tu código queda vinculado a este teléfono tras la activación.</p>
         </div>
     </div>
 
@@ -460,6 +564,20 @@
     <script src="seguridad.js"></script>
 
     <script>
+        // Utilidades compartidas de detección de dispositivo
+        const RecetarioEntorno = (function () {
+            const ua = navigator.userAgent || "";
+            const esIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+            const esNavegadorInterno = /WhatsApp|FBAN|FBAV|Instagram|FB_IAB|Line|MicroMessenger/i.test(ua);
+            const esOtroNavegadorIOS = esIOS && /CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+
+            function esAppInstalada() {
+                return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+            }
+
+            return { esIOS, esNavegadorInterno, esOtroNavegadorIOS, esAppInstalada };
+        })();
+
         // Registro del Service Worker para permitir instalación como App (PWA)
         if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
             window.addEventListener("load", () => {
@@ -467,7 +585,7 @@
             });
         }
 
-        // Control del botón de instalación PWA
+        // Control del botón de instalación PWA dentro del menú
         (function () {
             const installBanner = document.getElementById("install-banner");
             const btnInstalar = document.getElementById("btn-instalar-app");
@@ -479,21 +597,14 @@
 
             let eventoInstalacion = null;
 
-            function esAppInstalada() {
-                return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-            }
-
-            const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-            const esNavegadorInterno = /WhatsApp|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
-
-            if (!esAppInstalada()) {
+            if (!RecetarioEntorno.esAppInstalada()) {
                 installBanner.classList.add("visible");
             }
 
             window.addEventListener("beforeinstallprompt", (e) => {
                 e.preventDefault();
                 eventoInstalacion = e;
-                if (!esAppInstalada()) {
+                if (!RecetarioEntorno.esAppInstalada()) {
                     installBanner.classList.add("visible");
                 }
             });
@@ -505,15 +616,15 @@
             });
 
             function mostrarGuiaManual() {
-                if (esIOS) {
+                if (RecetarioEntorno.esIOS) {
                     helpTitle.textContent = "Instalar en iPhone";
                     helpSubtitle.textContent = "Abre este enlace en Safari y sigue estos pasos:";
                     helpSteps.innerHTML = [
                         "<li>Toca el botón <strong>Compartir</strong> (cuadrado con flecha hacia arriba) en la barra inferior.</li>",
-                        "<li>Desliza hacia abajo y elige <strong>Agregar a inicio</strong>.</li>",
+                        "<li>Desliza hacia abajo y elige <strong>Agregar a inicio</strong> (con <em>Abrir como app web</em> activado).</li>",
                         "<li>Pulsa <strong>Agregar</strong> arriba a la derecha.</li>"
                     ].join("");
-                } else if (esNavegadorInterno) {
+                } else if (RecetarioEntorno.esNavegadorInterno) {
                     helpTitle.textContent = "Ábrelo en Chrome para instalar";
                     helpSubtitle.textContent = "Estás dentro del navegador interno de WhatsApp o redes sociales:";
                     helpSteps.innerHTML = [
@@ -557,10 +668,21 @@
             });
         })();
 
-        // Control de seguridad y audio de bienvenida
+        // Control de seguridad, guía automática para iPhone/Android y audio de bienvenida
         (function () {
             const CLAVE_INTRO_APP = "intro_reproducida_app_principal";
             const lockOverlay = document.getElementById("lock-overlay");
+            const lockTitle = document.getElementById("lock-title");
+            const lockDescDefault = document.getElementById("lock-desc-default");
+            const lockNoteDefault = document.getElementById("lock-note-default");
+            const iosPreinstallBox = document.getElementById("ios-preinstall-box");
+            const iosPreinstallSteps = document.getElementById("ios-preinstall-steps");
+            const iosCodeBox = document.getElementById("ios-code-box");
+            const iosCodeValue = document.getElementById("ios-code-value");
+            const btnCopiarCodigoIos = document.getElementById("btn-copiar-codigo-ios");
+            const btnIosContinuar = document.getElementById("btn-ios-continuar-navegador");
+            const inappWarning = document.getElementById("inapp-warning");
+
             const welcomeOverlay = document.getElementById("welcome-overlay");
             const formCodigo = document.getElementById("form-codigo");
             const inputCodigo = document.getElementById("input-codigo");
@@ -598,10 +720,19 @@
                 });
             }
 
+            function mostrarFormularioEstandar() {
+                lockTitle.textContent = "Acceso Exclusivo";
+                lockDescDefault.classList.remove("hidden");
+                lockNoteDefault.classList.remove("hidden");
+                formCodigo.classList.remove("hidden");
+                iosPreinstallBox.classList.remove("visible");
+            }
+
             function mostrarBloqueo(mensaje) {
                 introAudio.pause();
                 introAudio.currentTime = 0;
                 welcomeOverlay.classList.remove("visible");
+                mostrarFormularioEstandar();
                 lockOverlay.classList.add("visible");
                 if (mensaje) {
                     lockError.textContent = mensaje;
@@ -618,9 +749,52 @@
             // Si el enlace trae ?codigo=XXXX, lo autocompleta en el campo
             const params = new URLSearchParams(window.location.search);
             const codigoUrl = params.get("codigo");
-            if (codigoUrl) {
-                inputCodigo.value = codigoUrl.trim().toUpperCase();
+            const codigoLimpio = codigoUrl ? codigoUrl.trim().toUpperCase() : "";
+            if (codigoLimpio) {
+                inputCodigo.value = codigoLimpio;
             }
+
+            // Configura pantalla inicial inteligente según el dispositivo
+            function configurarPantallaBloqueoSegunTelefono() {
+                if (RecetarioEntorno.esIOS && !RecetarioEntorno.esAppInstalada()) {
+                    lockTitle.textContent = "Paso 1: Instala en tu iPhone";
+                    lockDescDefault.classList.add("hidden");
+                    lockNoteDefault.classList.add("hidden");
+                    formCodigo.classList.add("hidden");
+                    iosPreinstallBox.classList.add("visible");
+
+                    if (codigoLimpio) {
+                        iosCodeValue.textContent = codigoLimpio;
+                        iosCodeBox.classList.add("visible");
+                    }
+
+                    const pasos = [];
+                    if (RecetarioEntorno.esNavegadorInterno || RecetarioEntorno.esOtroNavegadorIOS) {
+                        pasos.push("<li>Abre este enlace en <strong>Safari</strong> (toca el ícono de brújula abajo a la derecha o copia el enlace en Safari).</li>");
+                    }
+                    pasos.push("<li>En Safari, toca el botón <strong>Compartir</strong> (cuadrado con flecha hacia arriba en la barra inferior).</li>");
+                    pasos.push("<li>Elige <strong>Agregar a inicio</strong> (verifica que <em>Abrir como app web</em> esté activado) y pulsa <strong>Agregar</strong>.</li>");
+                    pasos.push("<li>Sal de Safari, abre el <strong>ícono nuevo de Recetario</strong> en tu pantalla de inicio y activa allí tu código.</li>");
+                    iosPreinstallSteps.innerHTML = pasos.join("");
+                } else if (!RecetarioEntorno.esIOS && RecetarioEntorno.esNavegadorInterno) {
+                    inappWarning.classList.add("visible");
+                }
+            }
+
+            btnCopiarCodigoIos.addEventListener("click", async () => {
+                if (!codigoLimpio) return;
+                try {
+                    await navigator.clipboard.writeText(codigoLimpio);
+                    btnCopiarCodigoIos.textContent = "¡Código copiado!";
+                    setTimeout(() => { btnCopiarCodigoIos.textContent = "Copiar código"; }, 2200);
+                } catch (e) {
+                    prompt("Copia tu código personal:", codigoLimpio);
+                }
+            });
+
+            btnIosContinuar.addEventListener("click", () => {
+                mostrarFormularioEstandar();
+            });
 
             document.querySelectorAll("a.category-card").forEach((enlace) => {
                 enlace.addEventListener("click", () => {
@@ -672,6 +846,8 @@
                 window.RecetarioSeguridad.verificarAccesoEnSegundoPlano((msg) => {
                     mostrarBloqueo(msg);
                 });
+            } else {
+                configurarPantallaBloqueoSegunTelefono();
             }
         })();
     </script>
