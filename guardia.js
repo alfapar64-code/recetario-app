@@ -84,4 +84,202 @@
         // Si el teléfono está sin señal momentáneamente, conserva el acceso ya validado
       });
   }
+
+  // 4. Respaldo automático de audio de introducción cuando iOS bloquea el autoplay
+  if (typeof HTMLMediaElement !== "undefined" && HTMLMediaElement.prototype.play) {
+    const playOriginal = HTMLMediaElement.prototype.play;
+    const CLAVE_INTRO_IOS = "recetario_ios_intro_" + location.pathname + location.search;
+
+    let audioIntroPendiente = null;
+    let audioIntroSonando = null;
+    let barraIntroEl = null;
+
+    function yaVioIntroIOS() {
+      try {
+        return sessionStorage.getItem(CLAVE_INTRO_IOS) === "1";
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function marcarIntroIOS() {
+      try {
+        sessionStorage.setItem(CLAVE_INTRO_IOS, "1");
+      } catch (e) {}
+    }
+
+    function esErrorAutoplay(err) {
+      if (!err) return false;
+      const nombre = String(err.name || "");
+      const msg = String(err.message || "").toLowerCase();
+      return (
+        nombre === "NotAllowedError" ||
+        msg.indexOf("not allowed") !== -1 ||
+        msg.indexOf("user didn't interact") !== -1 ||
+        msg.indexOf("gesture") !== -1
+      );
+    }
+
+    function ocultarBarraIntro() {
+      if (barraIntroEl && barraIntroEl.parentNode) {
+        barraIntroEl.parentNode.removeChild(barraIntroEl);
+      }
+      barraIntroEl = null;
+      audioIntroPendiente = null;
+    }
+
+    function detenerIntroFlotante(marcarVista) {
+      if (audioIntroSonando) {
+        try {
+          audioIntroSonando.pause();
+          audioIntroSonando.currentTime = 0;
+        } catch (e) {}
+        audioIntroSonando = null;
+      }
+      if (marcarVista) marcarIntroIOS();
+      ocultarBarraIntro();
+    }
+
+    function mostrarBarraIntro(audioEl) {
+      if (yaVioIntroIOS() || barraIntroEl) return;
+      audioIntroPendiente = audioEl;
+
+      function insertar() {
+        if (!document.body || barraIntroEl) return;
+
+        const contenedor = document.createElement("div");
+        contenedor.id = "barra-intro-ios";
+        contenedor.style.cssText = [
+          "position:fixed",
+          "left:50%",
+          "bottom:calc(18px + env(safe-area-inset-bottom, 0px))",
+          "transform:translateX(-50%)",
+          "z-index:9999",
+          "display:flex",
+          "align-items:center",
+          "gap:8px",
+          "background:linear-gradient(135deg,#1b5e20,#2e7d32)",
+          "color:#ffffff",
+          "padding:8px 10px 8px 16px",
+          "border-radius:999px",
+          "box-shadow:0 8px 24px rgba(0,0,0,0.28)",
+          "font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif",
+          "max-width:calc(100vw - 28px)"
+        ].join(";");
+
+        const btnPlay = document.createElement("button");
+        btnPlay.type = "button";
+        btnPlay.textContent = "🔊 Escuchar introducción";
+        btnPlay.style.cssText = [
+          "background:none",
+          "border:none",
+          "color:#ffffff",
+          "font-size:0.92rem",
+          "font-weight:600",
+          "cursor:pointer",
+          "padding:4px 2px",
+          "white-space:nowrap"
+        ].join(";");
+
+        const btnCerrar = document.createElement("button");
+        btnCerrar.type = "button";
+        btnCerrar.setAttribute("aria-label", "Cerrar");
+        btnCerrar.textContent = "✕";
+        btnCerrar.style.cssText = [
+          "background:rgba(255,255,255,0.2)",
+          "border:none",
+          "color:#ffffff",
+          "width:28px",
+          "height:28px",
+          "border-radius:50%",
+          "font-size:0.85rem",
+          "font-weight:700",
+          "cursor:pointer",
+          "display:flex",
+          "align-items:center",
+          "justify-content:center",
+          "flex-shrink:0"
+        ].join(";");
+
+        btnPlay.addEventListener("click", function () {
+          if (audioIntroSonando === audioEl && !audioEl.paused) {
+            audioEl.pause();
+            btnPlay.textContent = "🔊 Escuchar introducción";
+            return;
+          }
+
+          // Reproducción sincrónica directa dentro del toque (requisito de iOS)
+          const p = playOriginal.call(audioEl);
+          audioIntroSonando = audioEl;
+          marcarIntroIOS();
+          btnPlay.textContent = "⏸ Pausar introducción";
+
+          if (!audioEl.__guardiaEndedLigado) {
+            audioEl.__guardiaEndedLigado = true;
+            audioEl.addEventListener("ended", function () {
+              if (audioIntroSonando === audioEl) {
+                audioIntroSonando = null;
+                ocultarBarraIntro();
+              }
+            });
+          }
+
+          if (p && typeof p.catch === "function") {
+            p.catch(function () {
+              detenerIntroFlotante(false);
+            });
+          }
+        });
+
+        btnCerrar.addEventListener("click", function () {
+          detenerIntroFlotante(true);
+        });
+
+        contenedor.appendChild(btnPlay);
+        contenedor.appendChild(btnCerrar);
+        document.body.appendChild(contenedor);
+        barraIntroEl = contenedor;
+      }
+
+      if (document.body) {
+        insertar();
+      } else {
+        document.addEventListener("DOMContentLoaded", insertar, { once: true });
+      }
+    }
+
+    HTMLMediaElement.prototype.play = function () {
+      const audioEl = this;
+
+      if (audioIntroSonando && audioIntroSonando !== audioEl) {
+        detenerIntroFlotante(false);
+      } else if (audioIntroPendiente && audioIntroPendiente !== audioEl) {
+        ocultarBarraIntro();
+      }
+
+      const promesa = playOriginal.apply(audioEl, arguments);
+      if (promesa && typeof promesa.catch === "function") {
+        promesa.catch(function (err) {
+          if (
+            esErrorAutoplay(err) &&
+            audioEl.src &&
+            audioEl.src.indexOf("undefined") === -1
+          ) {
+            mostrarBarraIntro(audioEl);
+          }
+        });
+      }
+      return promesa;
+    };
+
+    window.addEventListener("pagehide", function () {
+      if (audioIntroSonando) {
+        try {
+          audioIntroSonando.pause();
+          audioIntroSonando.currentTime = 0;
+        } catch (e) {}
+        audioIntroSonando = null;
+      }
+    });
+  }
 })();
