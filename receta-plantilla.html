@@ -142,7 +142,7 @@
     <!-- Base de Datos Integrada en la Plantilla para Pruebas Locales -->
     <script>
         const baseDeDatosRecetas = {
-            // ==========================================
+        // ==========================================
             // SECCIÓN 1: ENSALADAS DETOX
             // ==========================================
             "ensalada-verano": {
@@ -153,13 +153,28 @@
                 audios: {
                     introduccion: "grupo_detox/audio/ensalada_verano_introduccion.mp3",
                     ingredientes: "grupo_detox/audio/ensalada_verano_ingredientes.mp3",
-                    aderezo: "grupo_detox/audio/ensalada_verano_aderezo.mp3",
                     preparacion: "grupo_detox/audio/ensalada_verano_preparacion.mp3",
                     consejo: "grupo_detox/audio/ensalada_verano_consejos.mp3"
                 },
-                ingredientes: ["Lechuga americana, morada y rúcula", "½ mango maduro en cubos", "½ aguacate maduro en cubos", "2 cucharadas de ajonjolí negro", "300 g de camarón limpio"],
-                aderezo: ["Jugo de 2 limones sicilianos", "1 cucharada (sopera) de miel", "1 chile rojo sin semillas", "Aceite de oliva extravirgen"],
-                preparacion: ["Higienización: Lava las hojas y déjalas en remojo en una solución de vinagre por 15 min. Sécalas bien para mantener lo crujiente.", "Frutas: Corta el mango y el aguacate en cubos de 1 cm. Rocía el aguacate con limón para que no se oscurezca.", "Camarón: Sazona con sal y pimienta. Dóralo en aceite de coco por 2-3 min de cada lado hasta que quede rosado.", "Aderezo y montaje: Emulsiona los ingredientes del aderezo. Mezcla las hojas y las frutas, agrega el camarón y termina con ajonjolí."],
+                ingredientes: [
+                    "<b>Componentes</b>",
+                    "Lechuga americana, morada y rúcula",
+                    "½ mango maduro en cubos",
+                    "½ aguacate maduro en cubos",
+                    "2 cucharadas de ajonjolí negro",
+                    "300 g de camarón limpio",
+                    "<b>Aderezo</b>",
+                    "Jugo de 2 limones sicilianos",
+                    "1 cucharada (sopera) de miel",
+                    "1 chile rojo sin semillas",
+                    "Aceite de oliva extravirgen"
+                ],
+                preparacion: [
+                    "Higienización: Lava las hojas y déjalas en remojo en una solución de vinagre por 15 min. Sécalas bien para mantener lo crujiente.",
+                    "Frutas: Corta el mango y el aguacate en cubos de 1 cm. Rocía el aguacate con limón para que no se oscurezca.",
+                    "Camarón: Sazona con sal y pimienta. Dóralo en aceite de coco por 2-3 min de cada lado hasta que quede rosado.",
+                    "Aderezo y montaje: Emulsiona los ingredientes del aderezo. Mezcla las hojas y las frutas, agrega el camarón y termina con ajonjolí."
+                ],
                 consejo_nutriologa: "El ajonjolí negro es rico en calcio y magnesio. Déjalo en remojo por 2 h antes de usarlo para potenciar la absorción."
             },
             "ensalada-detox": {
@@ -170,13 +185,26 @@
                 audios: {
                     introduccion: "grupo_detox/audio/ensalada_detox_introduccion.mp3",
                     ingredientes: "grupo_detox/audio/ensalada_detox_ingredientes.mp3",
-                    aderezo: "grupo_detox/audio/ensalada_detox_aderezo.mp3",
                     preparacion: "grupo_detox/audio/ensalada_detox_preparacion.mp3",
                     consejo: "grupo_detox/audio/ensalada_detox_consejos.mp3"
                 },
-                ingredientes: ["Mezcla de lechugas y rúcula", "1 pepino japonés rebanado", "4 cdas. de vinagre + 2 cdas. de xilitol", "4 cucharadas de granola salada", "250 g de pechuga de pollo en tiras"],
-                aderezo: ["1 avocado o aguacate", "Jugo de limón + ½ diente de ajo", "1 cda. de aceite de oliva + ½ cda. de mostaza Dijon"],
-                preparacion: ["Pepino: Rebana el pepino muy fino y marínalo en el vinagre con xilitol por 15 min. Escúrrelo antes de montar.", "Pollo: Sazona con paprika ahumada, sal y pimienta. Ásalo en aceite de oliva hasta que dore perfectamente.", "Crema: Procesa el avocado con limón, ajo, aceite de oliva y mostaza hasta que quede liso y aterciopelado."],
+                ingredientes: [
+                    "<b>Componentes</b>",
+                    "Mezcla de lechugas y rúcula",
+                    "1 pepino japonés rebanado",
+                    "4 cucharadas de vinagre y 2 cucharadas de xilitol",
+                    "4 cucharadas de granola salada",
+                    "250 g de pechuga de pollo en tiras",
+                    "<b>Aderezo</b>",
+                    "1 aguacate maduro",
+                    "Jugo de limón y ½ diente de ajo",
+                    "1 cucharada de aceite de oliva y ½ cucharada de mostaza Dijon"
+                ],
+                preparacion: [
+                    "Pepino: Rebana el pepino muy fino y marínalo en el vinagre con xilitol por 15 min. Escúrrelo antes de montar.",
+                    "Pollo: Sazona con paprika ahumada, sal y pimienta. Ásalo en aceite de oliva hasta que dore perfectamente.",
+                    "Crema: Procesa el aguacate con limón, ajo, aceite de oliva y mostaza hasta que quede liso y aterciopelado."
+                ],
                 consejo_nutriologa: "Las grasas buenas del aguacate ayudan en la absorción de vitaminas liposolubles de las hojas verdes."
             },
             "ensalada-primavera": {
@@ -187,27 +215,51 @@
                 audios: {
                     introduccion: "grupo_detox/audio/ensalada_primavera_introduccion.mp3",
                     ingredientes: "grupo_detox/audio/ensalada_primavera_ingredientes.mp3",
-                    aderezo: "grupo_detox/audio/ensalada_primavera_aderezo.mp3",
                     preparacion: "grupo_detox/audio/ensalada_primavera_preparacion.mp3"
                 },
-                ingredientes: ["Col blanca y morada ralladas", "Zanahoria rallada + pasas", "½ cebolla morada + perejil", "1 lata de atún en agua"],
-                aderezo: ["170 g de yogur natural (colado)", "Jugo de ½ limón siciliano", "Hierbabuena fresca + aceite de oliva"],
-                preparacion: ["Cebolla: Rebánala y déjala en agua con hielo por 20 min para quitarle lo picante y mantenerla crujiente.", "Yogur: Cuela el yogur en un filtro de café por 8 h para un aderezo estilo griego, mucho más cremoso.", "Mezcla: Combina las verduras ralladas con el atún y termina con el aderezo y la hierbabuena."]
+                ingredientes: [
+                    "<b>Componentes</b>",
+                    "Col blanca y morada ralladas",
+                    "Zanahoria rallada y pasas",
+                    "½ cebolla morada y perejil",
+                    "1 lata de atún en agua",
+                    "<b>Aderezo</b>",
+                    "170 g de yogur natural (colado)",
+                    "Jugo de ½ limón siciliano",
+                    "Hierbabuena fresca y aceite de oliva"
+                ],
+                preparacion: [
+                    "Cebolla: Rebánala y déjala en agua con hielo por 20 min para quitarle lo picante y mantenerla crujiente.",
+                    "Yogur: Cuela el yogur en un filtro de café por 8 h para un aderezo estilo griego, mucho más cremoso.",
+                    "Mezcla: Combina las verduras ralladas con el atún y termina con el aderezo y la hierbabuena."
+                ]
             },
             "ensalada-italiana": {
                 categoria: "Detox",
                 titulo: "Ensalada Italiana",
-                descripcion: "Un carpaccio de calabacita marinado que se derrite en la boca, acompañado de huevos de codorniz y jitomates cherry.",
+                descripcion: "Un carpaccio de calabacita marinado que se derrite en la boca, acompañado de huevos de codorniz y tomates cherry.",
                 imagen: "grupo_detox/img/ensalada_italiana.webp",
                 audios: {
                     introduccion: "grupo_detox/audio/ensalada_italiana_introduccion.mp3",
                     ingredientes: "grupo_detox/audio/ensalada_italiana_ingredientes.mp3",
-                    aderezo: "grupo_detox/audio/ensalada_italiana_aderezo.mp3",
                     preparacion: "grupo_detox/audio/ensalada_italiana_preparacion.mp3"
                 },
-                ingredientes: ["Calabacita italiana en rebanadas finas", "Lechuga, arúgula y zanahoria en láminas", "12 huevos de codorniz + jitomates cherry", "Parmesano en láminas + hierbabuena"],
-                aderezo: ["Vinagreta Clásica: Aceite de oliva, vinagre y mostaza", "Mezcla de hierbas deshidratadas", "Ajo y cebolla granulados"],
-                preparacion: ["Calabacita: Marina las rebanadas finas en limón, aceite de oliva y hierbabuena por 3 días en el refrigerador.", "Vinagreta: Agita todos los condimentos en un frasco de vidrio. Déjala reposar 24 h para que se concentre el sabor.", "Montaje: Acomoda las hojas, los huevos, los jitomates y termina con la calabacita y el queso."]
+                ingredientes: [
+                    "<b>Componentes</b>",
+                    "Calabacita italiana en rebanadas finas",
+                    "Lechuga, rúcula y zanahoria en láminas",
+                    "12 huevos de codorniz y tomates cherry",
+                    "Parmesano en láminas y hierbabuena",
+                    "<b>Aderezo</b>",
+                    "Vinagreta clásica: aceite de oliva, vinagre y mostaza",
+                    "Mezcla de hierbas deshidratadas",
+                    "Ajo y cebolla granulados"
+                ],
+                preparacion: [
+                    "Calabacita: Marina las rebanadas finas en limón, aceite de oliva y hierbabuena por 3 días en el refrigerador.",
+                    "Vinagreta: Agita todos los condimentos en un frasco de vidrio. Déjala reposar 24 h para que se concentre el sabor.",
+                    "Montaje: Acomoda las hojas, los huevos, los tomates y termina con la calabacita y el queso."
+                ]
             },
             "ensalada-garbanzo": {
                 categoria: "Detox",
@@ -217,12 +269,24 @@
                 audios: {
                     introduccion: "grupo_detox/audio/ensalada_garbanzo_introduccion.mp3",
                     ingredientes: "grupo_detox/audio/ensalada_garbanzo_ingredientes.mp3",
-                    aderezo: "grupo_detox/audio/ensalada_garbanzo_aderezo.mp3",
                     preparacion: "grupo_detox/audio/ensalada_garbanzo_preparacion.mp3"
                 },
-                ingredientes: ["1 taza de garbanzo (remojo 12 h)", "Floretes de brócoli pequeños", "Jitomates cherry + nueces picadas", "Hojas de lechuga y arúgula"],
-                aderezo: ["Vinagreta Rústica: Champiñón París + pimiento amarillo", "Cebolla morada + vinagre de manzana", "Perejil o cilantro fresco"],
-                preparacion: ["Garbanzo: Cuécelo en olla de presión por 10 min después del remojo. Debe quedar suave, pero entero.", "Brócoli: Sofríelo solo 2 min en aceite de oliva para mantener el color vibrante y el punto al dente.", "Vinagreta: Pica los champiñones y las verduras muy finamente y mézclalos con el vinagre y el aceite de oliva."]
+                ingredientes: [
+                    "<b>Componentes</b>",
+                    "1 taza de garbanzo (remojo de 12 h)",
+                    "Floretes de brócoli pequeños",
+                    "Tomates cherry y nueces picadas",
+                    "Hojas de lechuga y rúcula",
+                    "<b>Aderezo</b>",
+                    "Vinagreta rústica: champiñón París y pimiento amarillo",
+                    "Cebolla morada y vinagre de manzana",
+                    "Aceite de oliva y perejil o cilantro fresco"
+                ],
+                preparacion: [
+                    "Garbanzo: Cuécelo en olla de presión por 10 min después del remojo. Debe quedar suave, pero entero.",
+                    "Brócoli: Sofríelo solo 2 min en aceite de oliva para mantener el color vibrante y el punto al dente.",
+                    "Vinagreta: Pica los champiñones y las verduras muy finamente y mézclalos con el vinagre y el aceite de oliva."
+                ]
             },
 
             // ==========================================
