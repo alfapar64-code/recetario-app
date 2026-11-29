@@ -20,7 +20,7 @@
     }
 
     .container {
-      max-width: 760px;
+      max-width: 780px;
       margin: 0 auto;
     }
 
@@ -86,6 +86,7 @@
       border-radius: 10px;
       font-size: 0.95rem;
       outline: none;
+      background: #ffffff;
     }
 
     .field input:focus,
@@ -132,6 +133,12 @@
       background: #e8f5e9;
       color: #1b5e20;
       border: 1px solid #c8e6c9;
+    }
+
+    .btn-upgrade {
+      background: #ede7f6;
+      color: #4527a0;
+      border: 1px solid #d1c4e9;
     }
 
     .btn-danger {
@@ -269,13 +276,16 @@
 
     .badge-disponible { background: #e8f5e9; color: #1b5e20; }
     .badge-usado { background: #e3f2fd; color: #1565c0; }
+    .badge-prueba { background: #ede7f6; color: #4527a0; }
     .badge-expirado { background: #fff3e0; color: #e65100; }
     .badge-revocado { background: #ffebee; color: #c62828; }
+    .badge-tipo-prueba { background: #fff8e1; color: #8d5800; }
+    .badge-tipo-definitivo { background: #f1f8e9; color: #33691e; }
 
     .code-meta {
       font-size: 0.8rem;
       color: #667568;
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
     .toast {
@@ -345,7 +355,7 @@
         </div>
         <div class="stat-card">
           <div id="stat-usados" class="stat-num">0</div>
-          <div class="stat-label">Usados</div>
+          <div class="stat-label">Activos (Usados / Prueba)</div>
         </div>
         <div class="stat-card">
           <div id="stat-inactivos" class="stat-num">0</div>
@@ -360,19 +370,29 @@
           <input id="app-url" type="url" placeholder="https://alfapar64-code.github.io/recetario-app/" />
         </div>
 
+        <div class="field">
+          <label for="tipo-acceso">Tipo de acceso tras activar el código</label>
+          <select id="tipo-acceso">
+            <option value="0" selected>Definitivo · Permanente (sin límite una vez activado)</option>
+            <option value="48">Prueba gratuita · 48 horas (se bloquea sola al vencer)</option>
+            <option value="24">Prueba gratuita · 24 horas (se bloquea sola al vencer)</option>
+            <option value="72">Prueba gratuita · 72 horas (se bloquea sola al vencer)</option>
+          </select>
+        </div>
+
         <div class="form-grid">
           <div class="field">
             <label for="nota-usuario">Destinatario o nota (opcional)</label>
-            <input id="nota-usuario" type="text" placeholder="Ej: María Pérez" />
+            <input id="nota-usuario" type="text" placeholder="Ej: María Pérez - 4821" />
           </div>
           <div class="field">
-            <label for="vigencia">Tiempo límite para activarlo</label>
+            <label for="vigencia">Tiempo límite para canjearlo por primera vez</label>
             <select id="vigencia">
-              <option value="24">Expira en 24 horas (1 solo uso)</option>
-              <option value="48" selected>Expira en 48 horas (1 solo uso)</option>
-              <option value="168">Expira en 7 días (1 solo uso)</option>
-              <option value="720">Expira en 30 días (1 solo uso)</option>
-              <option value="0">Sin fecha de vencimiento (1 solo uso)</option>
+              <option value="24">Canjeable hasta 24 horas</option>
+              <option value="48" selected>Canjeable hasta 48 horas</option>
+              <option value="168">Canjeable hasta 7 días</option>
+              <option value="720">Canjeable hasta 30 días</option>
+              <option value="0">Sin fecha límite para canjear</option>
             </select>
           </div>
         </div>
@@ -380,7 +400,7 @@
         <button id="btn-generar" class="btn btn-primary">Generar Código Único</button>
 
         <div id="result-box" class="result-box">
-          <div style="font-size: 0.84rem; color: #2e7d32; font-weight: 600;">Código generado y guardado:</div>
+          <div id="ultimo-tipo-label" style="font-size: 0.84rem; color: #2e7d32; font-weight: 600;">Código generado y guardado:</div>
           <div id="ultimo-codigo" class="big-code"></div>
           <div class="actions-row">
             <button id="btn-copiar-ws" class="btn btn-primary btn-small">Copiar invitación para WhatsApp</button>
@@ -415,14 +435,17 @@
     const loginError = document.getElementById("login-error");
     const adminEmail = document.getElementById("admin-email");
     const inputUrl = document.getElementById("app-url");
+    const selectTipoAcceso = document.getElementById("tipo-acceso");
     const inputNota = document.getElementById("nota-usuario");
     const selectVigencia = document.getElementById("vigencia");
     const resultBox = document.getElementById("result-box");
+    const ultimoTipoLabel = document.getElementById("ultimo-tipo-label");
     const ultimoCodigoEl = document.getElementById("ultimo-codigo");
     const listaCodigosEl = document.getElementById("lista-codigos");
     const toastEl = document.getElementById("toast");
 
     let ultimoCodigoGenerado = "";
+    let ultimaDuracionHoras = null;
 
     // Detecta automáticamente tu URL de GitHub Pages al abrir admin.html online
     const urlGuardada = localStorage.getItem("recetario_admin_url");
@@ -442,38 +465,62 @@
       setTimeout(() => toastEl.classList.remove("visible"), 2600);
     }
 
-    function generarCodigoAleatorio() {
+    function generarCodigoAleatorio(esPrueba) {
       const chars = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
       let parte = "";
       for (let i = 0; i < 6; i++) {
         parte += chars.charAt(Math.floor(Math.random() * chars.length));
       }
-      return "SANO-" + parte;
+      return (esPrueba ? "PRUEBA-" : "SANO-") + parte;
     }
 
-    function construirMensajeWhatsApp(codigo) {
+    function construirMensajeWhatsApp(codigo, duracionHoras) {
       let base = inputUrl.value.trim() || "https://alfapar64-code.github.io/recetario-app/";
       if (!base.endsWith("/") && !base.endsWith(".html")) base += "/";
       const enlaceDirecto = base + "?codigo=" + encodeURIComponent(codigo);
 
+      const esPrueba = typeof duracionHoras === "number" && duracionHoras > 0;
+
+      if (esPrueba) {
+        return [
+          "🥗 *¡Bienvenido/a a la prueba gratuita de Recetario Saludable!*",
+          "",
+          "Aquí tienes tu enlace de instalación y tu *código provisional de prueba por " + duracionHoras + " horas* (el tiempo empieza a correr recién cuando lo activas en tu teléfono):",
+          "🔗 *Enlace de instalación:* " + enlaceDirecto,
+          "🔑 *Tu código de prueba (" + duracionHoras + " h):* *" + codigo + "*",
+          "",
+          "📱 *Si tienes Android (Chrome):*",
+          "1. Abre el enlace en *Google Chrome* (si se abre dentro de WhatsApp, toca los tres puntitos ⋮ arriba y elige *Abrir en Chrome*).",
+          "2. Pulsa *Activar Acceso* (tu código ya aparece cargado).",
+          "3. Toca el botón verde *Instalar* en el menú principal para agregar el ícono.",
+          "",
+          "🍎 *Si tienes iPhone (Safari):*",
+          "1. Abre el enlace en *Safari* (toca la brújula abajo a la derecha si estás en WhatsApp).",
+          "2. *Antes de ingresar tu código*, toca el botón *Compartir* (cuadrado con flecha hacia arriba), elige *Agregar a inicio* (con *Abrir como app web* activado) y pulsa *Agregar*.",
+          "3. Abre el ícono nuevo de *Recetario* desde tu pantalla de inicio, ingresa tu código *" + codigo + "* y pulsa *Activar Acceso*.",
+          "",
+          "✨ Al cumplirse las *" + duracionHoras + " horas* la prueba se pausará automáticamente. Si te encanta y quieres quedarte con el recetario de forma permanente, avísame por aquí para realizar el pago y activar tu acceso definitivo."
+        ].join("\n");
+      }
+
       return [
         "🥗 *¡Bienvenido/a a Recetario Saludable!*",
         "",
-        "Aquí tienes tu acceso personal para instalar la aplicación en tu teléfono:",
+        "Aquí tienes tu *acceso definitivo* para disfrutar la aplicación en tu teléfono:",
         "🔗 *Enlace de acceso:* " + enlaceDirecto,
-        "🔑 *Tu código personal (uso único):* *" + codigo + "*",
+        "🔑 *Tu código definitivo (uso único):* *" + codigo + "*",
         "",
-        "⚠️ *Importante:* Tu código funciona *una sola vez* y queda vinculado al teléfono donde lo actives.",
+        "💡 *Si ya tenías instalada la app de prueba*, no necesitas volver a instalarla: solo abre el ícono en tu celular, ingresa este código definitivo y pulsa *Activar Acceso*.",
         "",
-        "📱 *Si tienes Android (Chrome):*",
+        "📱 *Si aún no la instalaste en Android (Chrome):*",
         "1. Abre el enlace en *Google Chrome* (si se abre dentro de WhatsApp, toca los tres puntitos ⋮ arriba y elige *Abrir en Chrome*).",
         "2. Pulsa *Activar Acceso* (tu código ya aparece cargado).",
-        "3. Toca el botón verde *Instalar* en el menú principal para agregar el ícono.",
+        "3. Toca el botón verde *Instalar* en el menú principal.",
         "",
-        "🍎 *Si tienes iPhone (Safari):*",
+        "🍎 *Si aún no la instalaste en iPhone (Safari):*",
         "1. Abre el enlace en *Safari* (toca la brújula abajo a la derecha si estás en WhatsApp).",
-        "2. *Antes de ingresar tu código*, toca el botón *Compartir* (cuadrado con flecha hacia arriba), elige *Agregar a inicio* (con *Abrir como app web* activado) y pulsa *Agregar*.",
-        "3. Abre el ícono nuevo de *Recetario* desde tu pantalla de inicio, ingresa tu código *" + codigo + "* y pulsa *Activar Acceso*."
+        "2. *Antes de ingresar tu código*, toca *Compartir* → *Agregar a inicio* (con *Abrir como app web* activado) → *Agregar*.",
+        "3. Abre el ícono nuevo de *Recetario*, ingresa tu código *" + codigo + "* y pulsa *Activar Acceso*."
       ].join("\n");
     }
 
@@ -487,8 +534,10 @@
     }
 
     function formatearFecha(ts) {
-      if (!ts || typeof ts.toDate !== "function") return "-";
-      return ts.toDate().toLocaleString("es-AR", {
+      if (!ts) return "-";
+      const fecha = typeof ts.toDate === "function" ? ts.toDate() : new Date(ts);
+      if (isNaN(fecha.getTime())) return "-";
+      return fecha.toLocaleString("es-AR", {
         day: "2-digit",
         month: "2-digit",
         year: "numeric",
@@ -498,12 +547,31 @@
     }
 
     function estadoDeCodigo(data) {
-      if (data.activo !== true) return { texto: "Revocado", clase: "badge-revocado", tipo: "inactivo" };
-      if (data.usado === true) return { texto: "Usado", clase: "badge-usado", tipo: "usado" };
-      if (data.expiraEn && typeof data.expiraEn.toDate === "function" && data.expiraEn.toDate().getTime() < Date.now()) {
-        return { texto: "Expirado", clase: "badge-expirado", tipo: "inactivo" };
+      const duracion =
+        typeof data.duracionHoras === "number" && data.duracionHoras > 0
+          ? data.duracionHoras
+          : null;
+
+      if (data.activo !== true) {
+        return { texto: "Revocado", clase: "badge-revocado", tipo: "inactivo", pruebaVencida: false, vencePruebaMs: null };
       }
-      return { texto: "Disponible", clase: "badge-disponible", tipo: "disponible" };
+
+      if (data.usado === true) {
+        if (duracion && data.usadoEn && typeof data.usadoEn.toDate === "function") {
+          const vencePruebaMs = data.usadoEn.toDate().getTime() + duracion * 3600 * 1000;
+          if (Date.now() >= vencePruebaMs) {
+            return { texto: "Prueba vencida", clase: "badge-expirado", tipo: "inactivo", pruebaVencida: true, vencePruebaMs };
+          }
+          return { texto: "En prueba (" + duracion + " h)", clase: "badge-prueba", tipo: "usado", pruebaVencida: false, vencePruebaMs };
+        }
+        return { texto: "Usado", clase: "badge-usado", tipo: "usado", pruebaVencida: false, vencePruebaMs: null };
+      }
+
+      if (data.expiraEn && typeof data.expiraEn.toDate === "function" && data.expiraEn.toDate().getTime() < Date.now()) {
+        return { texto: "Expirado", clase: "badge-expirado", tipo: "inactivo", pruebaVencida: false, vencePruebaMs: null };
+      }
+
+      return { texto: "Disponible", clase: "badge-disponible", tipo: "disponible", pruebaVencida: false, vencePruebaMs: null };
     }
 
     async function cargarCodigos() {
@@ -520,6 +588,11 @@
             total++;
             const data = doc.data();
             const est = estadoDeCodigo(data);
+            const duracion =
+              typeof data.duracionHoras === "number" && data.duracionHoras > 0
+                ? data.duracionHoras
+                : null;
+
             if (est.tipo === "disponible") disponibles++;
             else if (est.tipo === "usado") usados++;
             else inactivos++;
@@ -528,22 +601,34 @@
             div.className = "code-item";
 
             const notaTexto = data.nota ? ` · <b>${data.nota}</b>` : "";
-            const expTexto = data.expiraEn ? `Vence: ${formatearFecha(data.expiraEn)}` : "Sin vencimiento";
-            const usoTexto = data.usadoEn ? ` · Usado: ${formatearFecha(data.usadoEn)}` : "";
+            const expTexto = data.expiraEn ? `Canjeable hasta: ${formatearFecha(data.expiraEn)}` : "Sin vencimiento de canje";
+            const usoTexto = data.usadoEn ? ` · Activado: ${formatearFecha(data.usadoEn)}` : "";
+            const pruebaTexto = est.vencePruebaMs
+              ? `<br>${est.pruebaVencida ? "Prueba venció" : "Prueba vence"}: <b>${formatearFecha(est.vencePruebaMs)}</b>`
+              : "";
+
+            const tipoBadge = duracion
+              ? `<span class="badge badge-tipo-prueba">Prueba ${duracion} h</span>`
+              : `<span class="badge badge-tipo-definitivo">Definitivo</span>`;
+
+            const puedeHacerDefinitivo =
+              duracion && data.activo === true && !est.pruebaVencida;
 
             div.innerHTML = `
               <div class="code-main">
                 <div class="code-title-row">
                   <span class="code-text">${doc.id}</span>
                   <span class="badge ${est.clase}">${est.texto}</span>
+                  ${tipoBadge}
                 </div>
                 <div class="code-meta">
                   Creado: ${formatearFecha(data.creadoEn)}${notaTexto}<br>
-                  ${expTexto}${usoTexto}
+                  ${expTexto}${usoTexto}${pruebaTexto}
                 </div>
               </div>
               <div class="actions-row">
-                ${est.tipo === "disponible" ? `<button class="btn btn-secondary btn-small" data-accion="ws" data-id="${doc.id}">Copiar WhatsApp</button>` : ""}
+                ${est.tipo === "disponible" ? `<button class="btn btn-secondary btn-small" data-accion="ws" data-id="${doc.id}" data-duracion="${duracion || 0}">Copiar WhatsApp</button>` : ""}
+                ${puedeHacerDefinitivo ? `<button class="btn btn-upgrade btn-small" data-accion="definitivo" data-id="${doc.id}">Hacer definitivo</button>` : ""}
                 ${data.activo === true ? `<button class="btn btn-danger btn-small" data-accion="revocar" data-id="${doc.id}">${data.usado ? "Revocar acceso" : "Desactivar"}</button>` : `<button class="btn btn-secondary btn-small" data-accion="reactivar" data-id="${doc.id}">Reactivar</button>`}
                 <button class="btn btn-danger btn-small" data-accion="borrar" data-id="${doc.id}">Eliminar</button>
               </div>
@@ -603,15 +688,19 @@
       btn.textContent = "Generando...";
 
       try {
-        const codigo = generarCodigoAleatorio();
-        const horas = parseInt(selectVigencia.value, 10);
-        const expiraEn = horas > 0
-          ? firebase.firestore.Timestamp.fromDate(new Date(Date.now() + horas * 3600 * 1000))
+        const duracionHorasNum = parseInt(selectTipoAcceso.value, 10);
+        const duracionHoras = duracionHorasNum > 0 ? duracionHorasNum : null;
+        const codigo = generarCodigoAleatorio(Boolean(duracionHoras));
+
+        const horasCanje = parseInt(selectVigencia.value, 10);
+        const expiraEn = horasCanje > 0
+          ? firebase.firestore.Timestamp.fromDate(new Date(Date.now() + horasCanje * 3600 * 1000))
           : null;
 
         await db.collection("codigos_acceso").doc(codigo).set({
           activo: true,
           usado: false,
+          duracionHoras: duracionHoras,
           nota: inputNota.value.trim(),
           expiraEn: expiraEn,
           creadoEn: firebase.firestore.FieldValue.serverTimestamp(),
@@ -620,6 +709,10 @@
         });
 
         ultimoCodigoGenerado = codigo;
+        ultimaDuracionHoras = duracionHoras;
+        ultimoTipoLabel.textContent = duracionHoras
+          ? "Código de PRUEBA (" + duracionHoras + " horas) generado y guardado:"
+          : "Código DEFINITIVO (permanente) generado y guardado:";
         ultimoCodigoEl.textContent = codigo;
         resultBox.classList.add("visible");
         inputNota.value = "";
@@ -635,7 +728,10 @@
 
     document.getElementById("btn-copiar-ws").addEventListener("click", () => {
       if (!ultimoCodigoGenerado) return;
-      copiarTexto(construirMensajeWhatsApp(ultimoCodigoGenerado), "Invitación de WhatsApp copiada");
+      copiarTexto(
+        construirMensajeWhatsApp(ultimoCodigoGenerado, ultimaDuracionHoras),
+        "Invitación de WhatsApp copiada"
+      );
     });
 
     document.getElementById("btn-copiar-solo").addEventListener("click", () => {
@@ -652,7 +748,13 @@
       const id = btn.dataset.id;
 
       if (accion === "ws") {
-        copiarTexto(construirMensajeWhatsApp(id), "Invitación de WhatsApp copiada");
+        const duracion = parseInt(btn.dataset.duracion || "0", 10) || null;
+        copiarTexto(construirMensajeWhatsApp(id, duracion), "Invitación de WhatsApp copiada");
+      } else if (accion === "definitivo") {
+        if (!confirm("¿Convertir el código " + id + " en acceso definitivo permanente?")) return;
+        await db.collection("codigos_acceso").doc(id).update({ duracionHoras: null });
+        mostrarToast("Código " + id + " convertido a definitivo");
+        cargarCodigos();
       } else if (accion === "revocar") {
         await db.collection("codigos_acceso").doc(id).update({ activo: false });
         mostrarToast("Código " + id + " desactivado");

@@ -28,14 +28,15 @@ window.RecetarioSeguridad = (function () {
     }
   }
 
-  function guardarAccesoLocal(codigo, dispositivoId) {
+  function guardarAccesoLocal(codigo, dispositivoId, vencePruebaEn) {
     try {
       localStorage.setItem(
         CLAVE_ACCESO,
         JSON.stringify({
           codigo: codigo,
           dispositivoId: dispositivoId,
-          activadoEn: new Date().toISOString()
+          activadoEn: new Date().toISOString(),
+          vencePruebaEn: typeof vencePruebaEn === "number" ? vencePruebaEn : null
         })
       );
     } catch (e) {}
@@ -69,6 +70,7 @@ window.RecetarioSeguridad = (function () {
     const db = firebase.firestore();
     const docRef = db.collection("codigos_acceso").doc(codigo);
     const dispositivoId = generarIdDispositivo();
+    let duracionHoras = null;
 
     await db.runTransaction(async (transaction) => {
       const doc = await transaction.get(docRef);
@@ -93,6 +95,10 @@ window.RecetarioSeguridad = (function () {
         }
       }
 
+      if (typeof data.duracionHoras === "number" && data.duracionHoras > 0) {
+        duracionHoras = data.duracionHoras;
+      }
+
       transaction.update(docRef, {
         usado: true,
         usadoEn: firebase.firestore.FieldValue.serverTimestamp(),
@@ -100,15 +106,29 @@ window.RecetarioSeguridad = (function () {
       });
     });
 
-    guardarAccesoLocal(codigo, dispositivoId);
-    return { ok: true, codigo: codigo };
+    const vencePruebaEn = duracionHoras
+      ? Date.now() + duracionHoras * 3600 * 1000
+      : null;
+
+    guardarAccesoLocal(codigo, dispositivoId, vencePruebaEn);
+    return { ok: true, codigo: codigo, duracionHoras: duracionHoras };
   }
 
   async function verificarAccesoEnSegundoPlano(alRevocar) {
     const acceso = obtenerAccesoLocal();
     if (!acceso) return false;
 
+    const expiradoLocal =
+      typeof acceso.vencePruebaEn === "number" && Date.now() >= acceso.vencePruebaEn;
+
     if (typeof firebase === "undefined" || !firebase.firestore) {
+      if (expiradoLocal) {
+        limpiarAccesoLocal();
+        if (typeof alRevocar === "function") {
+          alRevocar("Tu período de prueba ha finalizado. Ingresa tu código definitivo para continuar.");
+        }
+        return false;
+      }
       return true;
     }
 
@@ -133,9 +153,48 @@ window.RecetarioSeguridad = (function () {
         return false;
       }
 
+      // Verificación automática de códigos de prueba temporal (24/48/72 h)
+      const duracionHoras =
+        typeof data.duracionHoras === "number" && data.duracionHoras > 0
+          ? data.duracionHoras
+          : null;
+
+      if (duracionHoras) {
+        let venceMs = typeof acceso.vencePruebaEn === "number" ? acceso.vencePruebaEn : null;
+        if (data.usadoEn && typeof data.usadoEn.toDate === "function") {
+          venceMs = data.usadoEn.toDate().getTime() + duracionHoras * 3600 * 1000;
+        }
+        if (typeof venceMs === "number") {
+          if (Date.now() >= venceMs) {
+            limpiarAccesoLocal();
+            if (typeof alRevocar === "function") {
+              alRevocar(
+                "Tu período de prueba de " +
+                  duracionHoras +
+                  " horas ha finalizado. Solicita tu código definitivo para continuar."
+              );
+            }
+            return false;
+          }
+          if (acceso.vencePruebaEn !== venceMs) {
+            guardarAccesoLocal(acceso.codigo, acceso.dispositivoId, venceMs);
+          }
+        }
+      } else if (typeof acceso.vencePruebaEn === "number") {
+        // Si convertiste esta prueba a definitiva desde admin.html, quita el límite local
+        guardarAccesoLocal(acceso.codigo, acceso.dispositivoId, null);
+      }
+
       return true;
     } catch (e) {
-      // Si el usuario está sin internet momentáneamente, conserva el acceso ya validado
+      // Sin internet momentáneamente: bloquea si la prueba ya venció, o conserva el acceso si sigue vigente
+      if (expiradoLocal) {
+        limpiarAccesoLocal();
+        if (typeof alRevocar === "function") {
+          alRevocar("Tu período de prueba ha finalizado. Ingresa tu código definitivo para continuar.");
+        }
+        return false;
+      }
       return true;
     }
   }

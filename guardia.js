@@ -37,14 +37,23 @@
     return;
   }
 
+  // Si es una prueba temporal ya vencida, redirige a index.html para mostrar el aviso y pedir código definitivo
+  if (typeof acceso.vencePruebaEn === "number" && Date.now() >= acceso.vencePruebaEn) {
+    redirigirAlInicio();
+    return;
+  }
+
   // 2. Revalida si el usuario regresa usando el botón Atrás del navegador
   window.addEventListener("pageshow", function (evento) {
-    if (evento.persisted && !obtenerAccesoLocal()) {
-      redirigirAlInicio();
+    if (evento.persisted) {
+      const actual = obtenerAccesoLocal();
+      if (!actual || (typeof actual.vencePruebaEn === "number" && Date.now() >= actual.vencePruebaEn)) {
+        redirigirAlInicio();
+      }
     }
   });
 
-  // 3. Verificación en segundo plano contra Firestore (por si revocaste el código)
+  // 3. Verificación en segundo plano contra Firestore (revocación o fin de prueba)
   if (location.protocol.startsWith("http")) {
     const url =
       "https://firestore.googleapis.com/v1/projects/" +
@@ -78,6 +87,43 @@
             localStorage.removeItem(CLAVE_ACCESO);
           } catch (e) {}
           redirigirAlInicio();
+          return;
+        }
+
+        let duracionHoras = null;
+        if (doc.fields.duracionHoras) {
+          if (doc.fields.duracionHoras.integerValue !== undefined) {
+            duracionHoras = Number(doc.fields.duracionHoras.integerValue);
+          } else if (doc.fields.duracionHoras.doubleValue !== undefined) {
+            duracionHoras = Number(doc.fields.duracionHoras.doubleValue);
+          }
+        }
+
+        if (duracionHoras && duracionHoras > 0) {
+          let venceMs = typeof acceso.vencePruebaEn === "number" ? acceso.vencePruebaEn : null;
+          if (doc.fields.usadoEn && doc.fields.usadoEn.timestampValue) {
+            const usadoMs = Date.parse(doc.fields.usadoEn.timestampValue);
+            if (!isNaN(usadoMs)) {
+              venceMs = usadoMs + duracionHoras * 3600 * 1000;
+            }
+          }
+          if (typeof venceMs === "number") {
+            if (Date.now() >= venceMs) {
+              redirigirAlInicio();
+              return;
+            }
+            if (acceso.vencePruebaEn !== venceMs) {
+              try {
+                acceso.vencePruebaEn = venceMs;
+                localStorage.setItem(CLAVE_ACCESO, JSON.stringify(acceso));
+              } catch (e) {}
+            }
+          }
+        } else if (typeof acceso.vencePruebaEn === "number") {
+          try {
+            acceso.vencePruebaEn = null;
+            localStorage.setItem(CLAVE_ACCESO, JSON.stringify(acceso));
+          } catch (e) {}
         }
       })
       .catch(function () {
@@ -208,7 +254,6 @@
             return;
           }
 
-          // Reproducción sincrónica directa dentro del toque (requisito de iOS)
           const p = playOriginal.call(audioEl);
           audioIntroSonando = audioEl;
           marcarIntroIOS();
