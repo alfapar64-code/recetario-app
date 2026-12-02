@@ -81,7 +81,7 @@ window.RecetarioBuscador = (function () {
       imagen: "grupo_aderezos/img/balsamico.webp",
       descripcion: "Reducción rápida y brillante con azúcar demerara para dar un acabado de restaurante.",
       ingredientes: "vinagre balsamico azucar demerara",
-      etiquetas: ["aderezo", "sabrosa", "tropical", "rapida", "vegetariana", "vegana", "balsamico"]
+      etiquetas: ["aderezo", "sabrosa", "rapida", "vegetariana", "vegana", "balsamico"]
     },
     {
       id: "balsamico-endulzado",
@@ -91,7 +91,7 @@ window.RecetarioBuscador = (function () {
       imagen: "grupo_aderezos/img/balsamico_endulzado.webp",
       descripcion: "Vinagreta agridulce en frío que equilibra el balsámico con miel y mostaza.",
       ingredientes: "aceite de oliva miel mostaza vinagre balsamico",
-      etiquetas: ["aderezo", "sabrosa", "tropical", "rapida", "vegetariana", "balsamico", "miel", "mostaza"]
+      etiquetas: ["aderezo", "sabrosa", "rapida", "vegetariana", "balsamico", "miel", "mostaza"]
     },
 
     // ==========================================

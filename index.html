@@ -193,27 +193,39 @@
         }
 
         .quick-chips {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
             margin-top: 10px;
         }
 
         .chip-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            width: 100%;
             background: var(--color-blanco);
             border: 1px solid #c8e6c9;
             color: #2e5d31;
             border-radius: 999px;
-            padding: 5px 10px;
-            font-size: 0.76rem;
+            padding: 8px 10px;
+            font-size: 0.78rem;
             font-weight: 600;
             cursor: pointer;
-            transition: background-color 0.15s, border-color 0.15s;
+            white-space: nowrap;
+            transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
+        }
+
+        .chip-btn:active,
+        .chip-btn.active {
+            background: #e8f5e9;
+            border-color: var(--color-primario);
+            color: #1b5e20;
         }
 
         .chip-btn:active {
-            background: #e8f5e9;
-            border-color: var(--color-primario);
+            transform: scale(0.98);
         }
 
         /* Panel de resultados */
@@ -268,14 +280,15 @@
 
         .btn-clear-search {
             flex-shrink: 0;
-            background: rgba(255, 255, 255, 0.85);
+            background: rgba(255, 255, 255, 0.9);
             border: 1px solid rgba(0, 0, 0, 0.14);
             color: #333;
             border-radius: 18px;
-            padding: 5px 11px;
+            padding: 6px 12px;
             font-size: 0.76rem;
             font-weight: 600;
             cursor: pointer;
+            white-space: nowrap;
         }
 
         .results-list {
@@ -812,7 +825,9 @@
                     <button type="button" class="chip-btn" data-query="baja en calorías muy sabrosa">✨ Baja en calorías</button>
                     <button type="button" class="chip-btn" data-query="sin azúcar">🥑 Sin azúcar</button>
                     <button type="button" class="chip-btn" data-query="pollo">🍗 Con pollo</button>
-                    <button type="button" class="chip-btn" data-query="aderezos">🍋 Aderezos</button>
+                    <button type="button" class="chip-btn" data-query="frutas">🥭 Con frutas</button>
+                    <button type="button" class="chip-btn" data-query="queso">🧀 Con queso</button>
+                    <button type="button" class="chip-btn" data-query="huevo">🥚 Con huevo</button>
                 </div>
             </section>
 
@@ -823,7 +838,7 @@
                         <strong id="results-title"></strong>
                         <span id="results-subtitle"></span>
                     </div>
-                    <button id="btn-limpiar-busqueda" type="button" class="btn-clear-search">Limpiar</button>
+                    <button id="btn-limpiar-busqueda" type="button" class="btn-clear-search">Limpiar búsqueda</button>
                 </div>
                 <div id="results-list" class="results-list"></div>
             </section>
@@ -999,8 +1014,9 @@
             });
         })();
 
-        // Control del Buscador Inteligente (Texto + Voz + 3 Audios)
+        // Control del Buscador Inteligente (Texto + Voz + 3 Audios + Persistencia)
         (function () {
+            const CLAVE_BUSQUEDA = "recetario_busqueda_activa_v1";
             const formBuscador = document.getElementById("form-buscador");
             const inputBuscador = document.getElementById("input-buscador");
             const btnVoz = document.getElementById("btn-voz");
@@ -1011,12 +1027,39 @@
             const resultsSubtitle = document.getElementById("results-subtitle");
             const resultsList = document.getElementById("results-list");
             const btnLimpiar = document.getElementById("btn-limpiar-busqueda");
+            const chips = document.querySelectorAll(".chip-btn");
 
             const AUDIOS_BUSCADOR = {
                 exacto: "buscador_resultados.mp3",
                 parcial: "buscador_alternativas.mp3",
                 ninguno: "buscador_sin_resultados.mp3"
             };
+
+            function guardarBusqueda(consulta) {
+                try {
+                    if (consulta) {
+                        localStorage.setItem(CLAVE_BUSQUEDA, consulta);
+                    } else {
+                        localStorage.removeItem(CLAVE_BUSQUEDA);
+                    }
+                } catch (e) {}
+            }
+
+            function leerBusquedaGuardada() {
+                try {
+                    return (localStorage.getItem(CLAVE_BUSQUEDA) || "").trim();
+                } catch (e) {
+                    return "";
+                }
+            }
+
+            function actualizarChipActivo(consulta) {
+                const actual = (consulta || "").trim().toLowerCase();
+                chips.forEach((chip) => {
+                    const q = (chip.dataset.query || "").trim().toLowerCase();
+                    chip.classList.toggle("active", Boolean(actual) && q === actual);
+                });
+            }
 
             function mostrarEstado(texto, esAviso) {
                 if (!texto) {
@@ -1039,13 +1082,15 @@
 
             function limpiarResultados() {
                 detenerAudioBuscador();
+                guardarBusqueda("");
                 inputBuscador.value = "";
+                actualizarChipActivo("");
                 resultsPanel.classList.remove("visible");
                 resultsList.innerHTML = "";
                 mostrarEstado("", false);
             }
 
-            function renderizarResultados(consulta, respuesta) {
+            function renderizarResultados(consulta, respuesta, conAudio) {
                 resultsList.innerHTML = "";
 
                 if (respuesta.estado === "vacio") {
@@ -1054,6 +1099,8 @@
                 }
 
                 if (respuesta.estado === "sin_criterios") {
+                    guardarBusqueda("");
+                    actualizarChipActivo("");
                     resultsPanel.classList.remove("visible");
                     mostrarEstado(
                         "Escribe o dicta algún ingrediente o característica (ej: «mango y lechuga» o «baja en calorías»).",
@@ -1062,6 +1109,8 @@
                     return;
                 }
 
+                guardarBusqueda(consulta);
+                actualizarChipActivo(consulta);
                 mostrarEstado("", false);
                 resultsHeader.className = "results-header " + respuesta.estado;
 
@@ -1087,7 +1136,7 @@
                     const r = item.receta;
                     const a = document.createElement("a");
                     a.className = "result-card";
-                    a.href = r.url;
+                    a.href = r.url + (r.url.includes("?") ? "&" : "?") + "desde=buscador";
 
                     const pillsHtml = item.coincidencias
                         .map((c) => '<span class="match-pill">✓ ' + c + "</span>")
@@ -1110,10 +1159,13 @@
                 });
 
                 resultsPanel.classList.add("visible");
-                reproducirAudioBuscador(respuesta.estado);
+                if (conAudio) {
+                    reproducirAudioBuscador(respuesta.estado);
+                }
             }
 
-            function ejecutarBusqueda(textoPersonalizado) {
+            function ejecutarBusqueda(textoPersonalizado, conAudio) {
+                const reproducir = conAudio !== false;
                 const consulta = (
                     typeof textoPersonalizado === "string"
                         ? textoPersonalizado
@@ -1128,21 +1180,43 @@
                 inputBuscador.value = consulta;
                 if (!window.RecetarioBuscador) return;
                 const respuesta = window.RecetarioBuscador.buscar(consulta);
-                renderizarResultados(consulta, respuesta);
+                renderizarResultados(consulta, respuesta, reproducir);
+            }
+
+            function restaurarBusquedaGuardada() {
+                const guardada = leerBusquedaGuardada();
+                if (guardada) {
+                    ejecutarBusqueda(guardada, false);
+                }
             }
 
             formBuscador.addEventListener("submit", (e) => {
                 e.preventDefault();
                 inputBuscador.blur();
-                ejecutarBusqueda();
+                ejecutarBusqueda(inputBuscador.value, true);
+            });
+
+            inputBuscador.addEventListener("search", () => {
+                if (!inputBuscador.value.trim()) {
+                    limpiarResultados();
+                }
             });
 
             btnLimpiar.addEventListener("click", limpiarResultados);
 
-            document.querySelectorAll(".chip-btn").forEach((chip) => {
+            chips.forEach((chip) => {
                 chip.addEventListener("click", () => {
-                    ejecutarBusqueda(chip.dataset.query || "");
+                    ejecutarBusqueda(chip.dataset.query || "", true);
                 });
+            });
+
+            // Restaura la última búsqueda activa al volver desde una receta (sin repetir el audio)
+            restaurarBusquedaGuardada();
+            window.addEventListener("pageshow", () => {
+                const guardada = leerBusquedaGuardada();
+                if (guardada && !resultsPanel.classList.contains("visible")) {
+                    ejecutarBusqueda(guardada, false);
+                }
             });
 
             // Reconocimiento de voz (Android nativo + guía amable para teclado en iOS PWA)
@@ -1195,7 +1269,7 @@
                                 ? evento.results[0][0].transcript
                                 : "";
                         if (textoDictado) {
-                            ejecutarBusqueda(textoDictado);
+                            ejecutarBusqueda(textoDictado, true);
                         }
                     };
 

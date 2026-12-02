@@ -327,4 +327,26 @@
       }
     });
   }
+
+  // 5. Si la receta se abrió desde el buscador, el botón Volver regresa directo a los resultados
+  if (location.search.indexOf("desde=buscador") !== -1) {
+    document.addEventListener("DOMContentLoaded", function () {
+      const backLink = document.querySelector(".back-link");
+      if (backLink) {
+        backLink.href = "index.html";
+        backLink.innerHTML = "&#8592; Volver a la búsqueda";
+        return;
+      }
+
+      const backBtn = document.querySelector(".back-btn");
+      if (backBtn) {
+        backBtn.removeAttribute("onclick");
+        backBtn.href = "index.html";
+        const catHeader = document.getElementById("ui-categoria");
+        if (catHeader) {
+          catHeader.textContent = "Volver a la búsqueda";
+        }
+      }
+    });
+  }
 })();
