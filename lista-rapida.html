@@ -20,9 +20,28 @@
         
         .app-container { width: 100%; max-width: 480px; background-color: var(--color-fondo); min-height: 100vh; box-shadow: 0 0 20px rgba(0,0,0,0.05); }
         
-        .nav-bar { background-color: var(--color-primario); color: var(--color-blanco); padding: 15px 20px; display: flex; align-items: center; position: sticky; top: 0; z-index: 10; }
-        .back-btn { color: var(--color-blanco); text-decoration: none; font-size: 1.5rem; margin-right: 15px; }
+        .nav-bar { background-color: var(--color-primario); color: var(--color-blanco); padding: 14px 16px 14px 20px; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 10; }
+        .back-btn { color: var(--color-blanco); text-decoration: none; font-size: 1.5rem; margin-right: 4px; }
         .nav-bar h2 { font-size: 1.2rem; font-weight: 500; }
+
+        .intro-pill-btn {
+            margin-left: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.18);
+            color: var(--color-blanco);
+            border: 1.5px solid rgba(255, 255, 255, 0.7);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color 0.2s, color 0.2s, transform 0.1s;
+        }
+        .intro-pill-btn:active { transform: scale(0.95); }
+        .intro-pill-btn.playing { background-color: var(--color-blanco); color: var(--color-primario); border-color: var(--color-blanco); }
 
         .recipe-list { padding: 20px; display: flex; flex-direction: column; gap: 15px; }
         
@@ -37,12 +56,15 @@
 <body>
     <div class="app-container">
         <header class="nav-bar">
-            <a href="index.html" class="back-btn">←</a>
+            <a href="index.html" class="back-btn" aria-label="Volver al inicio">←</a>
             <h2>Guía Rápida</h2>
+            <button id="btn-intro-grupo" type="button" class="intro-pill-btn" title="Escuchar introducción" aria-label="Escuchar introducción">
+                <span id="intro-icon">▶</span>
+                <span id="intro-label">Intro</span>
+            </button>
         </header>
 
-        <!-- Audio automático de bienvenida al menú (solo la primera vez) -->
-        <audio id="audio-categoria-rapidas" src="grupo_rápidas/audio/rapidas_introduccion.mp3" preload="auto"></audio>
+        <audio id="audio-categoria-rapidas" src="grupo_rápidas/audio/rapidas_introduccion.mp3" preload="metadata"></audio>
 
         <main class="recipe-list">
             
@@ -266,23 +288,46 @@
         </main>
     </div>
 
-    <!-- Script de Autoplay inteligente -->
     <script>
-        window.addEventListener('DOMContentLoaded', () => {
+        (function () {
             const audioBienvenida = document.getElementById('audio-categoria-rapidas');
-            
-            if (audioBienvenida && !sessionStorage.getItem('audioRapidasReproducido')) {
-                let promesaReproduccion = audioBienvenida.play();
+            const btnIntro = document.getElementById('btn-intro-grupo');
+            const introIcon = document.getElementById('intro-icon');
+            const introLabel = document.getElementById('intro-label');
 
-                if (promesaReproduccion !== undefined) {
-                    promesaReproduccion.then(() => {
-                        sessionStorage.setItem('audioRapidasReproducido', 'true');
-                    }).catch(error => {
-                        console.warn("Autoplay bloqueado por el navegador.");
+            function actualizarBoton(reproduciendo) {
+                btnIntro.classList.toggle('playing', reproduciendo);
+                introIcon.textContent = reproduciendo ? '⏸' : '▶';
+                introLabel.textContent = reproduciendo ? 'Pausar' : 'Intro';
+                btnIntro.title = reproduciendo ? 'Pausar introducción' : 'Escuchar introducción';
+                btnIntro.setAttribute('aria-label', reproduciendo ? 'Pausar introducción' : 'Escuchar introducción');
+            }
+
+            function detenerIntro() {
+                audioBienvenida.pause();
+                audioBienvenida.currentTime = 0;
+                actualizarBoton(false);
+            }
+
+            btnIntro.addEventListener('click', () => {
+                if (!audioBienvenida.paused) {
+                    audioBienvenida.pause();
+                    actualizarBoton(false);
+                } else {
+                    audioBienvenida.play().then(() => {
+                        actualizarBoton(true);
+                    }).catch(() => {
+                        actualizarBoton(false);
                     });
                 }
-            }
-        });
+            });
+
+            audioBienvenida.addEventListener('ended', detenerIntro);
+            window.addEventListener('pagehide', detenerIntro);
+            document.querySelectorAll('a').forEach((enlace) => {
+                enlace.addEventListener('click', detenerIntro);
+            });
+        })();
     </script>
 </body>
 </html>

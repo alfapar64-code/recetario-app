@@ -1,3 +1,8 @@
+
+
+
+Icono de HTML
+index
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -49,7 +54,7 @@
         .app-header {
             background: linear-gradient(135deg, var(--color-primario), var(--color-secundario));
             color: var(--color-blanco);
-            padding: 28px 20px 26px;
+            padding: 28px 20px 24px;
             text-align: center;
             border-bottom-left-radius: 25px;
             border-bottom-right-radius: 25px;
@@ -80,6 +85,34 @@
             object-fit: cover;
             transform: scale(1.16);
             display: block;
+        }
+
+        /* Botón manual para audio de introducción principal */
+        .intro-audio-btn {
+            margin-top: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.18);
+            color: var(--color-blanco);
+            border: 1.5px solid rgba(255, 255, 255, 0.65);
+            border-radius: 999px;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s, transform 0.1s;
+        }
+
+        .intro-audio-btn:active {
+            transform: scale(0.96);
+        }
+
+        .intro-audio-btn.playing {
+            background: var(--color-blanco);
+            color: var(--color-primario);
+            border-color: var(--color-blanco);
         }
 
         .menu-section {
@@ -762,18 +795,6 @@
         </div>
     </div>
 
-    <!-- Tarjeta de Bienvenida (para activar el audio inicial en Chrome/Safari) -->
-    <div id="welcome-overlay" class="overlay">
-        <div class="modal-card">
-            <div class="logo-placeholder">
-                <img src="logo.jpg" alt="Logo Recetario Saludable">
-            </div>
-            <h2>Menú Saludable</h2>
-            <p>Descubre recetas frescas, nutritivas y deliciosas para tu día a día.</p>
-            <button id="btn-entrar-app" class="primary-btn">Entrar al Recetario</button>
-        </div>
-    </div>
-
     <!-- Guía rápida de instalación manual (para iPhone o navegador interno) -->
     <div id="install-help-overlay" class="overlay">
         <div class="modal-card">
@@ -791,6 +812,10 @@
             </div>
             <h1>Menú Saludable</h1>
             <p style="font-size: 0.9rem; opacity: 0.9; margin-top: 5px;">Descubre recetas frescas y nutritivas</p>
+            <button id="btn-audio-inicio" type="button" class="intro-audio-btn" aria-label="Escuchar introducción">
+                <span id="intro-audio-icon">▶</span>
+                <span id="intro-audio-label">Escuchar introducción</span>
+            </button>
         </header>
 
         <main class="menu-section">
@@ -904,7 +929,17 @@
 
         // Control centralizado para que nunca se crucen dos audios en index.html
         const introAudioGlobal = new Audio("inicio_introduccion.mp3");
+        const btnAudioInicio = document.getElementById("btn-audio-inicio");
+        const introAudioIcon = document.getElementById("intro-audio-icon");
+        const introAudioLabel = document.getElementById("intro-audio-label");
         let audioBuscadorActual = null;
+
+        function actualizarBotonIntro(reproduciendo) {
+            if (!btnAudioInicio) return;
+            btnAudioInicio.classList.toggle("playing", Boolean(reproduciendo));
+            if (introAudioIcon) introAudioIcon.textContent = reproduciendo ? "⏸" : "▶";
+            if (introAudioLabel) introAudioLabel.textContent = reproduciendo ? "Pausar introducción" : "Escuchar introducción";
+        }
 
         function detenerAudioBuscador() {
             if (audioBuscadorActual) {
@@ -921,7 +956,29 @@
                 introAudioGlobal.pause();
                 introAudioGlobal.currentTime = 0;
             } catch (e) {}
+            actualizarBotonIntro(false);
             detenerAudioBuscador();
+        }
+
+        if (btnAudioInicio) {
+            btnAudioInicio.addEventListener("click", () => {
+                if (!introAudioGlobal.paused) {
+                    introAudioGlobal.pause();
+                    actualizarBotonIntro(false);
+                } else {
+                    detenerAudioBuscador();
+                    introAudioGlobal.play().then(() => {
+                        actualizarBotonIntro(true);
+                    }).catch(() => {
+                        actualizarBotonIntro(false);
+                    });
+                }
+            });
+
+            introAudioGlobal.addEventListener("ended", () => {
+                introAudioGlobal.currentTime = 0;
+                actualizarBotonIntro(false);
+            });
         }
 
         // Registro del Service Worker para permitir instalación como App (PWA)
@@ -1235,7 +1292,6 @@
             btnVoz.addEventListener("click", () => {
                 detenerTodosLosAudiosInicio();
 
-                // En iOS instalado en pantalla de inicio, Web Speech API suele estar restringida por Apple
                 if (!SpeechRecognition || (RecetarioEntorno.esIOS && RecetarioEntorno.esAppInstalada())) {
                     mostrarGuiaTecladoVoz();
                     return;
@@ -1295,9 +1351,8 @@
             });
         })();
 
-        // Control de seguridad, guía automática para iPhone/Android y audio de bienvenida
+        // Control de seguridad y guía automática para iPhone/Android (sin autoplay de bienvenida)
         (function () {
-            const CLAVE_INTRO_APP = "intro_reproducida_app_principal";
             const lockOverlay = document.getElementById("lock-overlay");
             const lockTitle = document.getElementById("lock-title");
             const lockDescDefault = document.getElementById("lock-desc-default");
@@ -1310,41 +1365,10 @@
             const btnIosContinuar = document.getElementById("btn-ios-continuar-navegador");
             const inappWarning = document.getElementById("inapp-warning");
 
-            const welcomeOverlay = document.getElementById("welcome-overlay");
             const formCodigo = document.getElementById("form-codigo");
             const inputCodigo = document.getElementById("input-codigo");
             const lockError = document.getElementById("lock-error");
             const btnValidar = document.getElementById("btn-validar-codigo");
-            const btnEntrar = document.getElementById("btn-entrar-app");
-
-            let bienvenidaIniciada = false;
-
-            function yaFueReproducido() {
-                try {
-                    if (sessionStorage.getItem(CLAVE_INTRO_APP) === "1") return true;
-                } catch (e) {}
-                return window.name.includes(CLAVE_INTRO_APP);
-            }
-
-            function marcarReproducido() {
-                try {
-                    sessionStorage.setItem(CLAVE_INTRO_APP, "1");
-                } catch (e) {}
-                if (!window.name.includes(CLAVE_INTRO_APP)) {
-                    window.name = (window.name ? window.name + "|" : "") + CLAVE_INTRO_APP;
-                }
-            }
-
-            function iniciarBienvenida() {
-                if (bienvenidaIniciada || yaFueReproducido()) return;
-                bienvenidaIniciada = true;
-
-                introAudioGlobal.play().then(() => {
-                    marcarReproducido();
-                }).catch(() => {
-                    welcomeOverlay.classList.add("visible");
-                });
-            }
 
             function mostrarFormularioEstandar() {
                 lockTitle.textContent = "Acceso Exclusivo";
@@ -1356,7 +1380,6 @@
 
             function mostrarBloqueo(mensaje) {
                 detenerTodosLosAudiosInicio();
-                welcomeOverlay.classList.remove("visible");
                 mostrarFormularioEstandar();
                 lockOverlay.classList.add("visible");
                 if (mensaje) {
@@ -1368,7 +1391,6 @@
             function desbloquearApp() {
                 lockOverlay.classList.remove("visible");
                 lockError.classList.remove("visible");
-                iniciarBienvenida();
             }
 
             const params = new URLSearchParams(window.location.search);
@@ -1421,7 +1443,6 @@
 
             document.querySelectorAll("a.category-card").forEach((enlace) => {
                 enlace.addEventListener("click", () => {
-                    marcarReproducido();
                     detenerTodosLosAudiosInicio();
                 });
             });
@@ -1434,12 +1455,6 @@
                 if (evento.persisted) {
                     detenerTodosLosAudiosInicio();
                 }
-            });
-
-            btnEntrar.addEventListener("click", () => {
-                welcomeOverlay.classList.remove("visible");
-                marcarReproducido();
-                introAudioGlobal.play().catch(() => {});
             });
 
             formCodigo.addEventListener("submit", async (e) => {

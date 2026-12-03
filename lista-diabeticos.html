@@ -62,6 +62,10 @@
       border: 1px solid #c8e6c9;
       border-radius: 12px;
       padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
 
     .intro-text h2 {
@@ -74,6 +78,32 @@
       font-size: 0.85rem;
       color: #466048;
       line-height: 1.4;
+    }
+
+    .play-btn {
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid #2e7d32;
+      background-color: #ffffff;
+      color: #2e7d32;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s, color 0.2s, transform 0.1s;
+    }
+
+    .play-btn:hover,
+    .play-btn.playing {
+      background-color: #2e7d32;
+      color: #ffffff;
+    }
+
+    .play-btn:active {
+      transform: scale(0.94);
     }
 
     .recipe-list {
@@ -136,6 +166,7 @@
         <h2>Sin azúcar · Bajo índice glucémico</h2>
         <p>11 recetas exclusivas ricas en fibra y proteína, creadas para controlar la glucemia sin sacrificar el sabor.</p>
       </div>
+      <button id="btn-intro-grupo" type="button" class="play-btn" title="Escuchar introducción" aria-label="Escuchar introducción">&#9654;</button>
     </section>
 
     <main class="recipe-list">
@@ -221,21 +252,40 @@
 
   <script>
     (function () {
-      const CLAVE_INTRO_GRUPO = "intro_reproducida_grupo_diabeticos";
-      let yaReproducido = false;
+      const introAudio = new Audio("grupo_diabeticos/audio/diabeticos_introduccion.mp3");
+      const btnIntro = document.getElementById("btn-intro-grupo");
 
-      try {
-        yaReproducido = sessionStorage.getItem(CLAVE_INTRO_GRUPO) === "1";
-      } catch (e) {}
-
-      if (!yaReproducido) {
-        const introAudio = new Audio("grupo_diabeticos/audio/diabeticos_introduccion.mp3");
-        introAudio.play().then(() => {
-          try {
-            sessionStorage.setItem(CLAVE_INTRO_GRUPO, "1");
-          } catch (e) {}
-        }).catch(() => {});
+      function actualizarBoton(reproduciendo) {
+        btnIntro.innerHTML = reproduciendo ? "&#10074;&#10074;" : "&#9654;";
+        btnIntro.classList.toggle("playing", reproduciendo);
+        btnIntro.title = reproduciendo ? "Pausar introducción" : "Escuchar introducción";
+        btnIntro.setAttribute("aria-label", reproduciendo ? "Pausar introducción" : "Escuchar introducción");
       }
+
+      function detenerIntro() {
+        introAudio.pause();
+        introAudio.currentTime = 0;
+        actualizarBoton(false);
+      }
+
+      btnIntro.addEventListener("click", () => {
+        if (!introAudio.paused) {
+          introAudio.pause();
+          actualizarBoton(false);
+        } else {
+          introAudio.play().then(() => {
+            actualizarBoton(true);
+          }).catch(() => {
+            actualizarBoton(false);
+          });
+        }
+      });
+
+      introAudio.addEventListener("ended", detenerIntro);
+      window.addEventListener("pagehide", detenerIntro);
+      document.querySelectorAll("a").forEach((enlace) => {
+        enlace.addEventListener("click", detenerIntro);
+      });
     })();
   </script>
 </body>

@@ -64,12 +64,20 @@
       padding: 20px 22px;
     }
 
+    .title-with-audio {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
     h1 {
       color: #2e7d32;
       font-size: 1.55rem;
       line-height: 1.25;
       font-weight: 700;
-      margin-bottom: 8px;
+      margin-bottom: 0;
     }
 
     .subtitle {
@@ -208,7 +216,10 @@
       <img id="receta-img" class="hero-image" src="" alt="" />
 
       <div class="content">
-        <h1 id="receta-titulo">Cargando receta...</h1>
+        <div class="title-with-audio">
+          <h1 id="receta-titulo">Cargando receta...</h1>
+          <button id="btn-audio-intro" class="play-btn" title="Escuchar introducción" aria-label="Escuchar introducción">&#9654;</button>
+        </div>
         <p id="receta-intro" class="subtitle"></p>
         <span id="receta-badge" class="info-badge"></span>
 
@@ -501,26 +512,7 @@
       });
     }
 
-    function reproducirIntroUnaVez(recetaId, archivoAudio) {
-      const clave = "intro_reproducida_aderezos_" + recetaId;
-      let yaReproducido = false;
-
-      try {
-        yaReproducido = sessionStorage.getItem(clave) === "1";
-      } catch (e) {}
-
-      if (yaReproducido) return;
-
-      const ruta = AUDIO_BASE + archivoAudio;
-      audioActual = new Audio(ruta);
-      botonActual = null;
-
-      audioActual.play().then(() => {
-        try {
-          sessionStorage.setItem(clave, "1");
-        } catch (e) {}
-      }).catch(() => {});
-    }
+    window.addEventListener("pagehide", detenerAudioActual);
 
     if (!receta) {
       document.getElementById("recipe-view").innerHTML =
@@ -559,6 +551,15 @@
         listaPasos.appendChild(li);
       });
 
+      const btnIntro = document.getElementById("btn-audio-intro");
+      if (receta.audioIntro) {
+        btnIntro.addEventListener("click", function () {
+          reproducirConBoton(this, receta.audioIntro);
+        });
+      } else {
+        btnIntro.style.display = "none";
+      }
+
       document.getElementById("btn-audio-ingredientes").addEventListener("click", function () {
         reproducirConBoton(this, receta.audioIngredientes);
       });
@@ -566,9 +567,6 @@
       document.getElementById("btn-audio-instrucciones").addEventListener("click", function () {
         reproducirConBoton(this, receta.audioInstrucciones);
       });
-
-      // Reproducción automática de la introducción solo la primera vez que se abre este aderezo
-      reproducirIntroUnaVez(id, receta.audioIntro);
     }
   </script>
 </body>

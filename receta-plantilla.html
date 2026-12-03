@@ -30,7 +30,7 @@
 
         .recipe-content { padding: 20px; }
         
-        .header-with-audio { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .header-with-audio { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
         .recipe-title { font-size: 1.8rem; color: var(--color-primario); }
         .section-title { font-size: 1.3rem; color: var(--color-texto); border-bottom: 2px solid var(--color-secundario); padding-bottom: 5px; margin-top: 25px; margin-bottom: 15px;}
 
@@ -101,6 +101,7 @@
 
             <div class="header-with-audio">
                 <h1 id="ui-titulo" class="recipe-title">Cargando...</h1>
+                <button id="btn-audio-intro" class="audio-icon-btn control-audio oculto" data-target="audio-intro" title="Escuchar introducción" aria-label="Escuchar introducción">▶</button>
             </div>
             <p id="ui-descripcion" class="recipe-description"></p>
 
@@ -143,7 +144,7 @@
     <script>
         const baseDeDatosRecetas = {
             // ==========================================
-            // SECCIÓN 1: ENSALADAS DETOX
+            // SECCIÓN 1: ENSALADAS DETOX (5 RECETAS)
             // ==========================================
             "ensalada-verano": {
                 categoria: "Detox",
@@ -722,23 +723,24 @@
             document.getElementById('ui-titulo').innerText = receta.titulo;
             document.getElementById('ui-descripcion').innerText = receta.descripcion;
 
-            if(receta.audios) {
-                if(receta.audios.introduccion) {
+            if (receta.audios) {
+                if (receta.audios.introduccion) {
                     document.getElementById('audio-intro').src = receta.audios.introduccion;
+                    document.getElementById('btn-audio-intro').classList.remove('oculto');
                 }
-                if(receta.audios.ingredientes) {
+                if (receta.audios.ingredientes) {
                     document.getElementById('audio-ingredientes').src = receta.audios.ingredientes;
                     document.getElementById('btn-audio-ingredientes').classList.remove('oculto');
                 }
-                if(receta.audios.aderezo) {
+                if (receta.audios.aderezo) {
                     document.getElementById('audio-aderezo').src = receta.audios.aderezo;
                     document.getElementById('btn-audio-aderezo').classList.remove('oculto');
                 }
-                if(receta.audios.preparacion) {
+                if (receta.audios.preparacion) {
                     document.getElementById('audio-preparacion').src = receta.audios.preparacion;
                     document.getElementById('btn-audio-preparacion').classList.remove('oculto');
                 }
-                if(receta.audios.consejo) {
+                if (receta.audios.consejo) {
                     document.getElementById('audio-consejo').src = receta.audios.consejo;
                     document.getElementById('btn-audio-consejo').classList.remove('oculto');
                 }
@@ -776,29 +778,12 @@
                 document.getElementById('ui-texto-consejo').innerText = receta.consejo_nutriologa;
             }
 
-            window.addEventListener('DOMContentLoaded', () => {
-                const audioIntro = document.getElementById('audio-intro');
-                const claveMemoriaReceta = 'audioReproducido_' + idReceta;
 
-                if(audioIntro.src && !audioIntro.src.endsWith('undefined')) { 
-                    if (!sessionStorage.getItem(claveMemoriaReceta)) {
-                        let promesa = audioIntro.play();
-                        if (promesa !== undefined) {
-                            promesa.then(() => {
-                                audioActual = audioIntro;
-                                sessionStorage.setItem(claveMemoriaReceta, 'true');
-                            }).catch(error => {
-                                console.warn("Autoplay bloqueado. El usuario necesita interactuar.");
-                            });
-                        }
-                    }
-                }
-            });
         }
 
         const botonesAudio = document.querySelectorAll('.control-audio');
-        let audioActual = null; 
-        let botonActual = null; 
+        let audioActual = null;
+        let botonActual = null;
 
         botonesAudio.forEach(boton => {
             boton.addEventListener('click', function() {
@@ -809,12 +794,12 @@
                     audioSeleccionado.pause();
                     this.innerHTML = "▶";
                     this.classList.remove('playing');
-                    return; 
+                    return;
                 }
 
                 if (audioActual && !audioActual.paused) {
                     audioActual.pause();
-                    audioActual.currentTime = 0; 
+                    audioActual.currentTime = 0;
                     if (botonActual) {
                         botonActual.innerHTML = "▶";
                         botonActual.classList.remove('playing');
@@ -822,17 +807,28 @@
                 }
 
                 audioSeleccionado.play();
-                this.innerHTML = "⏸"; 
-                this.classList.add('playing'); 
+                this.innerHTML = "⏸";
+                this.classList.add('playing');
                 
                 audioActual = audioSeleccionado;
                 botonActual = this;
 
-                audioSeleccionado.addEventListener('ended', function() {
-                    botonActual.innerHTML = "▶";
-                    botonActual.classList.remove('playing');
-                }, { once: true }); 
+                audioSeleccionado.addEventListener('ended', () => {
+                    this.innerHTML = "▶";
+                    this.classList.remove('playing');
+                }, { once: true });
             });
+        });
+
+        window.addEventListener('pagehide', () => {
+            if (audioActual && !audioActual.paused) {
+                audioActual.pause();
+                audioActual.currentTime = 0;
+            }
+            if (botonActual) {
+                botonActual.innerHTML = "▶";
+                botonActual.classList.remove('playing');
+            }
         });
     </script>
 </body>
