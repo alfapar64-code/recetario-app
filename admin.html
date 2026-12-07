@@ -20,7 +20,7 @@
     }
 
     .container {
-      max-width: 780px;
+      max-width: 820px;
       margin: 0 auto;
     }
 
@@ -58,7 +58,12 @@
     .card h2 {
       font-size: 1.05rem;
       color: #1b5e20;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-auto {
+      border: 2px solid #c8e6c9;
+      background: #fbfefb;
     }
 
     .login-box {
@@ -117,6 +122,11 @@
       font-size: 0.92rem;
       font-weight: 600;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       transition: opacity 0.15s, transform 0.1s;
     }
 
@@ -124,8 +134,18 @@
       transform: scale(0.98);
     }
 
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .btn-primary {
       background: #2e7d32;
+      color: #ffffff;
+    }
+
+    .btn-terracotta {
+      background: #d96b38;
       color: #ffffff;
     }
 
@@ -133,6 +153,12 @@
       background: #e8f5e9;
       color: #1b5e20;
       border: 1px solid #c8e6c9;
+    }
+
+    .btn-ws {
+      background: #e7f8ee;
+      color: #128c7e;
+      border: 1px solid #b9ead0;
     }
 
     .btn-upgrade {
@@ -204,12 +230,12 @@
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 10px;
       margin-bottom: 16px;
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 680px) {
       .stats-grid {
         grid-template-columns: repeat(2, 1fr);
       }
@@ -218,21 +244,68 @@
     .stat-card {
       background: #ffffff;
       border-radius: 12px;
-      padding: 14px;
+      padding: 13px 10px;
       text-align: center;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
     }
 
+    .stat-card.alerta {
+      background: #fff3e0;
+      border: 1.5px solid #ffb74d;
+    }
+
     .stat-num {
-      font-size: 1.4rem;
+      font-size: 1.38rem;
       font-weight: 800;
       color: #2e7d32;
     }
 
+    .stat-card.alerta .stat-num {
+      color: #e65100;
+    }
+
     .stat-label {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: #667568;
       margin-top: 2px;
+    }
+
+    .stock-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #eef6ef;
+      border: 1px solid #cce3ce;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+    }
+
+    .filters-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .filter-pill {
+      border: 1px solid #d2ddd4;
+      background: #ffffff;
+      color: #425346;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: #2e7d32;
+      color: #ffffff;
+      border-color: #2e7d32;
     }
 
     .code-item {
@@ -275,6 +348,8 @@
     }
 
     .badge-disponible { background: #e8f5e9; color: #1b5e20; }
+    .badge-stock { background: #e0f2f1; color: #00695c; }
+    .badge-entregado { background: #fff8e1; color: #b26a00; }
     .badge-usado { background: #e3f2fd; color: #1565c0; }
     .badge-prueba { background: #ede7f6; color: #4527a0; }
     .badge-expirado { background: #fff3e0; color: #e65100; }
@@ -345,17 +420,21 @@
       </header>
 
       <div class="stats-grid">
-        <div class="stat-card">
-          <div id="stat-total" class="stat-num">0</div>
-          <div class="stat-label">Total</div>
+        <div id="card-stat-stock" class="stat-card">
+          <div id="stat-stock" class="stat-num">0</div>
+          <div class="stat-label">Stock auto libre</div>
         </div>
         <div class="stat-card">
-          <div id="stat-disponibles" class="stat-num">0</div>
-          <div class="stat-label">Disponibles</div>
+          <div id="stat-entregados" class="stat-num">0</div>
+          <div class="stat-label">Entregados (sin activar)</div>
         </div>
         <div class="stat-card">
           <div id="stat-usados" class="stat-num">0</div>
-          <div class="stat-label">Activos (Usados / Prueba)</div>
+          <div class="stat-label">En prueba / Usados</div>
+        </div>
+        <div class="stat-card">
+          <div id="stat-disponibles" class="stat-num">0</div>
+          <div class="stat-label">Manuales libres</div>
         </div>
         <div class="stat-card">
           <div id="stat-inactivos" class="stat-num">0</div>
@@ -363,8 +442,51 @@
         </div>
       </div>
 
+      <!-- NUEVA SECCIÓN: STOCK AUTOMÁTICO PARA prueba.html -->
+      <section class="card card-auto">
+        <h2>🤖 Stock Automático de Pruebas (para prueba.html)</h2>
+        <div class="stock-banner">
+          <div>
+            <b>Enlace para tu Mensaje de bienvenida de WhatsApp:</b><br />
+            <span id="url-dispensador" style="color: #1b5e20; word-break: break-all;"></span>
+          </div>
+          <button id="btn-copiar-dispensador" type="button" class="btn btn-secondary btn-small">
+            Copiar enlace de prueba
+          </button>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="lote-cantidad">Cantidad de códigos a agregar al stock</label>
+            <select id="lote-cantidad">
+              <option value="5">5 códigos</option>
+              <option value="10" selected>10 códigos</option>
+              <option value="15">15 códigos</option>
+              <option value="20">20 códigos</option>
+              <option value="30">30 códigos</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="lote-duracion">Duración de cada prueba tras activarla</label>
+            <select id="lote-duracion">
+              <option value="48" selected>48 horas (recomendado)</option>
+              <option value="24">24 horas</option>
+              <option value="72">72 horas</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="btn-generar-lote" type="button" class="btn btn-terracotta">
+          Generar lote automático para stock
+        </button>
+        <p style="font-size: 0.78rem; color: #5b6b5e; margin-top: 8px;">
+          Estos códigos no vencen mientras esperan en stock. Cada persona retira uno desde <b>prueba.html</b> y sus horas empiezan recién al activarlo en la app.
+        </p>
+      </section>
+
+      <!-- CREAR CÓDIGO INDIVIDUAL (DEFINITIVO O MANUAL) -->
       <section class="card">
-        <h2>Crear Nuevo Código de Un Solo Uso</h2>
+        <h2>Crear Código Individual (Definitivo o Prueba Manual)</h2>
         <div class="field">
           <label for="app-url">Enlace público de tu aplicación (para el mensaje de WhatsApp)</label>
           <input id="app-url" type="url" placeholder="https://alfapar64-code.github.io/recetario-app/" />
@@ -409,11 +531,22 @@
         </div>
       </section>
 
+      <!-- HISTORIAL -->
       <section class="card">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px;">
-          <h2 style="margin-bottom: 0;">Historial de Códigos</h2>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px;">
+          <h2 style="margin-bottom: 0;">Historial y Control de Stock</h2>
           <button id="btn-recargar" class="btn btn-secondary btn-small">Actualizar lista</button>
         </div>
+
+        <div id="filters-row" class="filters-row">
+          <button class="filter-pill active" data-filtro="todos">Todos</button>
+          <button class="filter-pill" data-filtro="stock">Stock libre</button>
+          <button class="filter-pill" data-filtro="entregado">Entregados (sin activar)</button>
+          <button class="filter-pill" data-filtro="usado">En prueba / Usados</button>
+          <button class="filter-pill" data-filtro="disponible">Manuales libres</button>
+          <button class="filter-pill" data-filtro="inactivo">Vencidos / Revocados</button>
+        </div>
+
         <div id="lista-codigos">Cargando códigos...</div>
       </section>
     </div>
@@ -435,6 +568,9 @@
     const loginError = document.getElementById("login-error");
     const adminEmail = document.getElementById("admin-email");
     const inputUrl = document.getElementById("app-url");
+    const urlDispensadorEl = document.getElementById("url-dispensador");
+    const selectLoteCantidad = document.getElementById("lote-cantidad");
+    const selectLoteDuracion = document.getElementById("lote-duracion");
     const selectTipoAcceso = document.getElementById("tipo-acceso");
     const inputNota = document.getElementById("nota-usuario");
     const selectVigencia = document.getElementById("vigencia");
@@ -442,22 +578,47 @@
     const ultimoTipoLabel = document.getElementById("ultimo-tipo-label");
     const ultimoCodigoEl = document.getElementById("ultimo-codigo");
     const listaCodigosEl = document.getElementById("lista-codigos");
+    const filtersRow = document.getElementById("filters-row");
     const toastEl = document.getElementById("toast");
 
     let ultimoCodigoGenerado = "";
     let ultimaDuracionHoras = null;
+    let todosLosCodigos = [];
+    let filtroActual = "todos";
 
-    // Detecta automáticamente tu URL de GitHub Pages al abrir admin.html online
     const urlGuardada = localStorage.getItem("recetario_admin_url");
     if (urlGuardada) {
       inputUrl.value = urlGuardada;
     } else if (location.protocol.startsWith("http")) {
       inputUrl.value = location.href.replace(/admin\.html.*$/i, "");
+    } else {
+      inputUrl.value = "https://alfapar64-code.github.io/recetario-app/";
     }
+
+    function obtenerBaseUrl() {
+      let base = inputUrl.value.trim() || "https://alfapar64-code.github.io/recetario-app/";
+      if (!base.endsWith("/") && !base.endsWith(".html")) base += "/";
+      return base;
+    }
+
+    function actualizarUrlDispensador() {
+      urlDispensadorEl.textContent = obtenerBaseUrl() + "prueba.html";
+    }
+    actualizarUrlDispensador();
 
     inputUrl.addEventListener("change", () => {
       localStorage.setItem("recetario_admin_url", inputUrl.value.trim());
+      actualizarUrlDispensador();
     });
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     function mostrarToast(texto) {
       toastEl.textContent = texto;
@@ -474,11 +635,20 @@
       return (esPrueba ? "PRUEBA-" : "SANO-") + parte;
     }
 
-    function construirMensajeWhatsApp(codigo, duracionHoras) {
-      let base = inputUrl.value.trim() || "https://alfapar64-code.github.io/recetario-app/";
-      if (!base.endsWith("/") && !base.endsWith(".html")) base += "/";
-      const enlaceDirecto = base + "?codigo=" + encodeURIComponent(codigo);
+    function armarLinkSeguimientoWa(telefonoRaw, nombreRaw) {
+      let digitos = String(telefonoRaw || "").replace(/\D/g, "");
+      if (!digitos) return null;
+      // Si es número argentino local sin código de país (ej. 1123456789 o 011...), agrega 549
+      if (digitos.startsWith("0")) digitos = digitos.slice(1);
+      if (digitos.length === 10) digitos = "549" + digitos;
+      const saludo = nombreRaw
+        ? "¡Hola " + nombreRaw + "! 👋 ¿Pudiste instalar Menú Saludable Interactivo y probar el buscador por voz y los audios? Si querés conservar la promo lanzamiento de $6.000 pago único, avisame por acá 😊🥗"
+        : "¡Hola! 👋 ¿Pudiste instalar Menú Saludable Interactivo y probar los audios? Cualquier duda escribime por acá 😊🥗";
+      return "https://wa.me/" + digitos + "?text=" + encodeURIComponent(saludo);
+    }
 
+    function construirMensajeWhatsApp(codigo, duracionHoras) {
+      const enlaceDirecto = obtenerBaseUrl() + "?codigo=" + encodeURIComponent(codigo);
       const esPrueba = typeof duracionHoras === "number" && duracionHoras > 0;
 
       if (esPrueba) {
@@ -499,7 +669,7 @@
           "2. *Antes de ingresar tu código*, toca el botón *Compartir* (cuadrado con flecha hacia arriba), elige *Agregar a inicio* (con *Abrir como app web* activado) y pulsa *Agregar*.",
           "3. Abre el ícono nuevo de *Recetario* desde tu pantalla de inicio, ingresa tu código *" + codigo + "* y pulsa *Activar Acceso*.",
           "",
-          "✨ Al cumplirse las *" + duracionHoras + " horas* la prueba se pausará automáticamente. Si te encanta y quieres quedarte con el recetario de forma permanente, avísame por aquí para realizar el pago y activar tu acceso definitivo."
+          "✨ Al cumplirse las *" + duracionHoras + " horas* la prueba se pausará automáticamente. Si te encanta y quieres quedarte con el recetario de forma permanente, avísame por aquí para realizar el pago único de lanzamiento ($6.000) y activar tu acceso definitivo."
         ].join("\n");
       }
 
@@ -571,80 +741,171 @@
         return { texto: "Expirado", clase: "badge-expirado", tipo: "inactivo", pruebaVencida: false, vencePruebaMs: null };
       }
 
+      if (data.estadoLote === "DISPONIBLE") {
+        return { texto: "Stock auto", clase: "badge-stock", tipo: "stock", pruebaVencida: false, vencePruebaMs: null };
+      }
+
+      if (data.estadoLote === "ENTREGADO") {
+        return { texto: "Entregado (sin activar)", clase: "badge-entregado", tipo: "entregado", pruebaVencida: false, vencePruebaMs: null };
+      }
+
       return { texto: "Disponible", clase: "badge-disponible", tipo: "disponible", pruebaVencida: false, vencePruebaMs: null };
+    }
+
+    function renderizarLista() {
+      const filtrados = filtroActual === "todos"
+        ? todosLosCodigos
+        : todosLosCodigos.filter((item) => item.est.tipo === filtroActual);
+
+      if (!filtrados.length) {
+        listaCodigosEl.innerHTML = '<p style="color:#667568; font-size:0.9rem;">No hay códigos en esta vista.</p>';
+        return;
+      }
+
+      listaCodigosEl.innerHTML = "";
+      filtrados.forEach(({ id, data, est }) => {
+        const duracion =
+          typeof data.duracionHoras === "number" && data.duracionHoras > 0
+            ? data.duracionHoras
+            : null;
+
+        const div = document.createElement("div");
+        div.className = "code-item";
+
+        const notaHtml = data.nota ? ` · <b>${escapeHtml(data.nota)}</b>` : "";
+        const expTexto = data.expiraEn ? `Canjeable hasta: ${formatearFecha(data.expiraEn)}` : "Sin vencimiento de canje";
+        const entregadoTexto = data.entregadoEn ? ` · Retirado: ${formatearFecha(data.entregadoEn)}` : "";
+        const usoTexto = data.usadoEn ? ` · Activado: ${formatearFecha(data.usadoEn)}` : "";
+        const pruebaTexto = est.vencePruebaMs
+          ? `<br>${est.pruebaVencida ? "Prueba venció" : "Prueba vence"}: <b>${formatearFecha(est.vencePruebaMs)}</b>`
+          : "";
+
+        const tipoBadge = duracion
+          ? `<span class="badge badge-tipo-prueba">Prueba ${duracion} h</span>`
+          : `<span class="badge badge-tipo-definitivo">Definitivo</span>`;
+
+        const puedeHacerDefinitivo = duracion && data.activo === true && !est.pruebaVencida;
+        const linkWaCliente = data.entregadoWhatsapp
+          ? armarLinkSeguimientoWa(data.entregadoWhatsapp, data.entregadoA)
+          : null;
+
+        const loteAttr = escapeHtml(data.estadoLote || "");
+
+        div.innerHTML = `
+          <div class="code-main">
+            <div class="code-title-row">
+              <span class="code-text">${escapeHtml(id)}</span>
+              <span class="badge ${est.clase}">${est.texto}</span>
+              ${tipoBadge}
+            </div>
+            <div class="code-meta">
+              Creado: ${formatearFecha(data.creadoEn)}${notaHtml}<br>
+              ${expTexto}${entregadoTexto}${usoTexto}${pruebaTexto}
+            </div>
+          </div>
+          <div class="actions-row">
+            ${linkWaCliente ? `<a class="btn btn-ws btn-small" href="${linkWaCliente}" target="_blank" rel="noopener">Escribir WhatsApp</a>` : ""}
+            ${(est.tipo === "disponible" || est.tipo === "entregado") ? `<button class="btn btn-secondary btn-small" data-accion="ws" data-id="${escapeHtml(id)}" data-duracion="${duracion || 0}">Copiar invitación</button>` : ""}
+            ${puedeHacerDefinitivo ? `<button class="btn btn-upgrade btn-small" data-accion="definitivo" data-id="${escapeHtml(id)}">Hacer definitivo</button>` : ""}
+            ${data.activo === true ? `<button class="btn btn-danger btn-small" data-accion="revocar" data-id="${escapeHtml(id)}" data-lote="${loteAttr}">${data.usado ? "Revocar acceso" : "Desactivar"}</button>` : `<button class="btn btn-secondary btn-small" data-accion="reactivar" data-id="${escapeHtml(id)}" data-lote="${loteAttr}">Reactivar</button>`}
+            <button class="btn btn-danger btn-small" data-accion="borrar" data-id="${escapeHtml(id)}">Eliminar</button>
+          </div>
+        `;
+        listaCodigosEl.appendChild(div);
+      });
     }
 
     async function cargarCodigos() {
       listaCodigosEl.textContent = "Cargando códigos...";
       try {
         const snap = await db.collection("codigos_acceso").orderBy("creadoEn", "desc").get();
-        let total = 0, disponibles = 0, usados = 0, inactivos = 0;
+        let stock = 0, entregados = 0, disponibles = 0, usados = 0, inactivos = 0;
+        todosLosCodigos = [];
 
-        if (snap.empty) {
-          listaCodigosEl.innerHTML = '<p style="color:#667568; font-size:0.9rem;">Aún no has generado ningún código.</p>';
-        } else {
-          listaCodigosEl.innerHTML = "";
-          snap.forEach((doc) => {
-            total++;
-            const data = doc.data();
-            const est = estadoDeCodigo(data);
-            const duracion =
-              typeof data.duracionHoras === "number" && data.duracionHoras > 0
-                ? data.duracionHoras
-                : null;
+        snap.forEach((doc) => {
+          const data = doc.data();
+          const est = estadoDeCodigo(data);
+          todosLosCodigos.push({ id: doc.id, data, est });
 
-            if (est.tipo === "disponible") disponibles++;
-            else if (est.tipo === "usado") usados++;
-            else inactivos++;
+          if (est.tipo === "stock") stock++;
+          else if (est.tipo === "entregado") entregados++;
+          else if (est.tipo === "disponible") disponibles++;
+          else if (est.tipo === "usado") usados++;
+          else inactivos++;
+        });
 
-            const div = document.createElement("div");
-            div.className = "code-item";
-
-            const notaTexto = data.nota ? ` · <b>${data.nota}</b>` : "";
-            const expTexto = data.expiraEn ? `Canjeable hasta: ${formatearFecha(data.expiraEn)}` : "Sin vencimiento de canje";
-            const usoTexto = data.usadoEn ? ` · Activado: ${formatearFecha(data.usadoEn)}` : "";
-            const pruebaTexto = est.vencePruebaMs
-              ? `<br>${est.pruebaVencida ? "Prueba venció" : "Prueba vence"}: <b>${formatearFecha(est.vencePruebaMs)}</b>`
-              : "";
-
-            const tipoBadge = duracion
-              ? `<span class="badge badge-tipo-prueba">Prueba ${duracion} h</span>`
-              : `<span class="badge badge-tipo-definitivo">Definitivo</span>`;
-
-            const puedeHacerDefinitivo =
-              duracion && data.activo === true && !est.pruebaVencida;
-
-            div.innerHTML = `
-              <div class="code-main">
-                <div class="code-title-row">
-                  <span class="code-text">${doc.id}</span>
-                  <span class="badge ${est.clase}">${est.texto}</span>
-                  ${tipoBadge}
-                </div>
-                <div class="code-meta">
-                  Creado: ${formatearFecha(data.creadoEn)}${notaTexto}<br>
-                  ${expTexto}${usoTexto}${pruebaTexto}
-                </div>
-              </div>
-              <div class="actions-row">
-                ${est.tipo === "disponible" ? `<button class="btn btn-secondary btn-small" data-accion="ws" data-id="${doc.id}" data-duracion="${duracion || 0}">Copiar WhatsApp</button>` : ""}
-                ${puedeHacerDefinitivo ? `<button class="btn btn-upgrade btn-small" data-accion="definitivo" data-id="${doc.id}">Hacer definitivo</button>` : ""}
-                ${data.activo === true ? `<button class="btn btn-danger btn-small" data-accion="revocar" data-id="${doc.id}">${data.usado ? "Revocar acceso" : "Desactivar"}</button>` : `<button class="btn btn-secondary btn-small" data-accion="reactivar" data-id="${doc.id}">Reactivar</button>`}
-                <button class="btn btn-danger btn-small" data-accion="borrar" data-id="${doc.id}">Eliminar</button>
-              </div>
-            `;
-            listaCodigosEl.appendChild(div);
-          });
-        }
-
-        document.getElementById("stat-total").textContent = total;
-        document.getElementById("stat-disponibles").textContent = disponibles;
+        document.getElementById("stat-stock").textContent = stock;
+        document.getElementById("stat-entregados").textContent = entregados;
         document.getElementById("stat-usados").textContent = usados;
+        document.getElementById("stat-disponibles").textContent = disponibles;
         document.getElementById("stat-inactivos").textContent = inactivos;
+
+        const cardStock = document.getElementById("card-stat-stock");
+        if (stock <= 3) cardStock.classList.add("alerta");
+        else cardStock.classList.remove("alerta");
+
+        renderizarLista();
       } catch (err) {
-        listaCodigosEl.innerHTML = `<div class="error-box visible">Error al leer códigos: ${err.message}</div>`;
+        listaCodigosEl.innerHTML = `<div class="error-box visible">Error al leer códigos: ${escapeHtml(err.message)}</div>`;
       }
     }
+
+    filtersRow.addEventListener("click", (e) => {
+      const pill = e.target.closest(".filter-pill");
+      if (!pill) return;
+      filtroActual = pill.dataset.filtro;
+      filtersRow.querySelectorAll(".filter-pill").forEach((el) => el.classList.remove("active"));
+      pill.classList.add("active");
+      renderizarLista();
+    });
+
+    document.getElementById("btn-copiar-dispensador").addEventListener("click", () => {
+      copiarTexto(obtenerBaseUrl() + "prueba.html", "Enlace de prueba.html copiado");
+    });
+
+    document.getElementById("btn-generar-lote").addEventListener("click", async () => {
+      const cantidad = parseInt(selectLoteCantidad.value, 10) || 10;
+      const duracionHoras = parseInt(selectLoteDuracion.value, 10) || 48;
+      const btn = document.getElementById("btn-generar-lote");
+      btn.disabled = true;
+      btn.textContent = "Generando lote de " + cantidad + "...";
+
+      try {
+        const batch = db.batch();
+        const generados = new Set();
+
+        while (generados.size < cantidad) {
+          generados.add(generarCodigoAleatorio(true));
+        }
+
+        generados.forEach((codigo) => {
+          const ref = db.collection("codigos_acceso").doc(codigo);
+          batch.set(ref, {
+            activo: true,
+            usado: false,
+            duracionHoras: duracionHoras,
+            estadoLote: "DISPONIBLE",
+            entregadoA: null,
+            entregadoWhatsapp: null,
+            entregadoEn: null,
+            nota: "Stock automático (" + duracionHoras + " h)",
+            expiraEn: null,
+            creadoEn: firebase.firestore.FieldValue.serverTimestamp(),
+            usadoEn: null,
+            dispositivoId: null
+          });
+        });
+
+        await batch.commit();
+        mostrarToast("¡Lote de " + cantidad + " códigos cargado al stock!");
+        await cargarCodigos();
+      } catch (err) {
+        alert("No se pudo generar el lote: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generar lote automático para stock";
+      }
+    });
 
     document.getElementById("form-login").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -746,6 +1007,7 @@
       if (!btn) return;
       const accion = btn.dataset.accion;
       const id = btn.dataset.id;
+      const lote = btn.dataset.lote || "";
 
       if (accion === "ws") {
         const duracion = parseInt(btn.dataset.duracion || "0", 10) || null;
@@ -756,11 +1018,15 @@
         mostrarToast("Código " + id + " convertido a definitivo");
         cargarCodigos();
       } else if (accion === "revocar") {
-        await db.collection("codigos_acceso").doc(id).update({ activo: false });
+        const updateData = { activo: false };
+        if (lote === "DISPONIBLE") updateData.estadoLote = "REVOCADO";
+        await db.collection("codigos_acceso").doc(id).update(updateData);
         mostrarToast("Código " + id + " desactivado");
         cargarCodigos();
       } else if (accion === "reactivar") {
-        await db.collection("codigos_acceso").doc(id).update({ activo: true });
+        const updateData = { activo: true };
+        if (lote === "REVOCADO") updateData.estadoLote = "DISPONIBLE";
+        await db.collection("codigos_acceso").doc(id).update(updateData);
         mostrarToast("Código " + id + " reactivado");
         cargarCodigos();
       } else if (accion === "borrar") {

@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prueba Gratis 48 hs · Menú Saludable Interactivo</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #faf8f4;
+      color: #2d342e;
+      min-height: 100vh;
+      padding: 20px 14px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 460px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(62, 92, 69, 0.12);
+      border: 1px solid #ece7de;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #2e4a34, #3e5c45);
+      color: #ffffff;
+      padding: 26px 22px 22px;
+      text-align: center;
+    }
+
+    .pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fdf6ec;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      font-size: 1.4rem;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .hero p {
+      font-size: 0.9rem;
+      line-height: 1.45;
+      opacity: 0.94;
+    }
+
+    .body {
+      padding: 22px;
+    }
+
+    .bullets {
+      background: #f5f7f3;
+      border: 1px solid #e2e9e1;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: #38463b;
+    }
+
+    .bullets div {
+      margin-bottom: 4px;
+    }
+
+    .bullets div:last-child {
+      margin-bottom: 0;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #3e5c45;
+      margin-bottom: 6px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #d5ddd4;
+      border-radius: 12px;
+      font-size: 0.96rem;
+      outline: none;
+      background: #ffffff;
+    }
+
+    .field input:focus {
+      border-color: #3e5c45;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-cta {
+      background: #d96b38;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(217, 107, 56, 0.28);
+    }
+
+    .btn-green {
+      background: #3e5c45;
+      color: #ffffff;
+    }
+
+    .btn-soft {
+      background: #edf3ee;
+      color: #2e4a34;
+      border: 1px solid #cfe0d2;
+      margin-top: 10px;
+    }
+
+    .error-box {
+      background: #ffebee;
+      color: #b71c1c;
+      border: 1px solid #ffcdd2;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.86rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .error-box.visible {
+      display: block;
+    }
+
+    .code-card {
+      background: #edf5ee;
+      border: 2px dashed #3e5c45;
+      border-radius: 16px;
+      padding: 18px 14px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .code-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #3e5c45;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .code-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #1f3b26;
+      margin: 8px 0 12px;
+      user-select: all;
+    }
+
+    .steps-box {
+      margin-top: 16px;
+      background: #faf8f4;
+      border: 1px solid #e6dfd4;
+      border-radius: 14px;
+      padding: 15px;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: #3f4640;
+    }
+
+    .steps-box h3 {
+      font-size: 0.92rem;
+      color: #2e4a34;
+      margin-bottom: 8px;
+    }
+
+    .steps-box ol {
+      padding-left: 18px;
+      margin-bottom: 12px;
+    }
+
+    .steps-box ol:last-child {
+      margin-bottom: 0;
+    }
+
+    .steps-box li {
+      margin-bottom: 5px;
+    }
+
+    .note {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: #6d756e;
+      line-height: 1.45;
+    }
+
+    .note a {
+      color: #3e5c45;
+      font-weight: 700;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2e4a34;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      display: none;
+      z-index: 999;
+    }
+
+    .toast.visible {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="card">
+      <div class="hero">
+        <div class="pill">🎁 Prueba gratis 48 horas</div>
+        <h1>Menú Saludable Interactivo</h1>
+        <p>Retirá tu código personal sin costo y probá la app en tu Android o iPhone antes de decidir.</p>
+      </div>
+
+      <div class="body">
+        <!-- VISTA 1: FORMULARIO -->
+        <div id="vista-form">
+          <div class="bullets">
+            <div>🥗 <b>56 recetas y aderezos</b> ordenados por categorías</div>
+            <div>🎙️ <b>Buscador por voz</b> con lo que tenés en tu heladera</div>
+            <div>🔊 <b>Audios narrados</b> paso a paso para cocinar manos libres</div>
+            <div>⏱️ Tus <b>48 horas</b> empiezan recién cuando activás el código</div>
+          </div>
+
+          <div id="form-error" class="error-box"></div>
+
+          <form id="form-solicitud">
+            <div class="field">
+              <label for="nombre">Tu nombre</label>
+              <input id="nombre" type="text" required minlength="2" maxlength="70" placeholder="Ej: Laura Gómez" autocomplete="name" />
+            </div>
+
+            <div class="field">
+              <label for="whatsapp">Tu número de WhatsApp</label>
+              <input id="whatsapp" type="tel" required minlength="6" maxlength="25" placeholder="Ej: 11 2345 6789" autocomplete="tel" />
+            </div>
+
+            <button id="btn-pedir" type="submit" class="btn btn-cta">
+              Obtener mi código gratis de 48 hs
+            </button>
+          </form>
+
+          <p class="note">
+            Promo lanzamiento opcional luego de probarla: <b>$6.000 pago único</b> (sin abonos ni cuotas).
+          </p>
+        </div>
+
+        <!-- VISTA 2: CÓDIGO ENTREGADO -->
+        <div id="vista-exito" class="hidden">
+          <div class="code-card">
+            <div id="saludo-exito" class="code-label">¡Listo! Tu código personal de prueba:</div>
+            <div id="codigo-entregado" class="code-value">PRUEBA-XXXXXX</div>
+            <button id="btn-copiar-codigo" type="button" class="btn btn-green" style="padding: 10px 14px; font-size: 0.9rem;">
+              Copiar código
+            </button>
+          </div>
+
+          <a id="btn-ir-app" href="./" class="btn btn-cta">
+            Abrir la App e instalar ahora →
+          </a>
+
+          <div class="steps-box">
+            <h3>📱 Si tenés Android (Google Chrome):</h3>
+            <ol>
+              <li>Tocá el botón naranja <b>Abrir la App e instalar ahora</b> (asegurate de abrirlo en <b>Chrome</b>).</li>
+              <li>Tu código ya aparece cargado: tocá <b>Activar Acceso</b>.</li>
+              <li>Pulsá el botón verde <b>Instalar</b> para agregar el ícono a tu pantalla.</li>
+            </ol>
+
+            <h3>🍎 Si tenés iPhone (Safari):</h3>
+            <ol>
+              <li>Tocá <b>Copiar código</b> arriba y luego abrí el enlace en <b>Safari</b>.</li>
+              <li><b>Antes de ingresar el código</b>, tocá <b>Compartir</b> (cuadrado con flecha) → <b>Agregar a inicio</b> → <b>Agregar</b>.</li>
+              <li>Abrí el ícono nuevo de <b>Recetario</b> en tu pantalla, pegá tu código y tocá <b>Activar Acceso</b>.</li>
+            </ol>
+          </div>
+
+          <p class="note">
+            ¿Necesitás ayuda con la instalación o querés pasar al acceso definitivo ($6.000 pago único)?<br />
+            <a href="https://wa.me/5491125039623?text=Hola%21%20Ya%20retir%C3%A9%20mi%20c%C3%B3digo%20de%20prueba%20de%2048%20hs%20y%20tengo%20una%20consulta" target="_blank" rel="noopener">
+              Escribinos por WhatsApp →
+            </a>
+          </p>
+        </div>
+
+        <!-- VISTA 3: SIN STOCK TEMPORAL -->
+        <div id="vista-sin-stock" class="hidden" style="text-align: center;">
+          <div style="font-size: 2.4rem; margin-bottom: 8px;">⏳</div>
+          <h2 style="font-size: 1.15rem; color: #2e4a34; margin-bottom: 10px;">
+            ¡Cupos automáticos del momento completos!
+          </h2>
+          <p style="font-size: 0.9rem; color: #525d54; line-height: 1.5; margin-bottom: 18px;">
+            Acabamos de entregar todos los códigos de prueba disponibles de esta tanda, pero te habilitamos uno manualmente enseguida por WhatsApp.
+          </p>
+          <a
+            href="https://wa.me/5491125039623?text=Hola%21%20Quise%20pedir%20mi%20prueba%20gratis%20de%2048%20hs%20del%20Men%C3%BA%20Saludable%20Interactivo%20pero%20los%20cupos%20autom%C3%A1ticos%20se%20agotaron.%20%C2%BFMe%20pod%C3%A9s%20habilitar%20uno%3F"
+            class="btn btn-cta"
+            target="_blank"
+            rel="noopener"
+          >
+            Pedir mi código ahora por WhatsApp →
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="seguridad.js"></script>
+
+  <script>
+    const CLAVE_PRUEBA_LOCAL = "recetario_prueba_entregada_v1";
+    const db = firebase.firestore();
+
+    const vistaForm = document.getElementById("vista-form");
+    const vistaExito = document.getElementById("vista-exito");
+    const vistaSinStock = document.getElementById("vista-sin-stock");
+    const formError = document.getElementById("form-error");
+    const formSolicitud = document.getElementById("form-solicitud");
+    const inputNombre = document.getElementById("nombre");
+    const inputWhatsapp = document.getElementById("whatsapp");
+    const btnPedir = document.getElementById("btn-pedir");
+    const saludoExito = document.getElementById("saludo-exito");
+    const codigoEntregadoEl = document.getElementById("codigo-entregado");
+    const btnIrApp = document.getElementById("btn-ir-app");
+    const btnCopiarCodigo = document.getElementById("btn-copiar-codigo");
+    const toastEl = document.getElementById("toast");
+
+    let codigoActual = "";
+
+    function mostrarToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("visible");
+      setTimeout(() => toastEl.classList.remove("visible"), 2400);
+    }
+
+    function mostrarError(msg) {
+      formError.textContent = msg;
+      formError.classList.add("visible");
+    }
+
+    function mostrarCodigoEntregado(datos) {
+      codigoActual = datos.codigo;
+      const horas = datos.duracionHoras || 48;
+      saludoExito.textContent = datos.nombre
+        ? "¡Listo, " + datos.nombre + "! Tu código de prueba (" + horas + " hs):"
+        : "¡Listo! Tu código personal de prueba (" + horas + " hs):";
+      codigoEntregadoEl.textContent = datos.codigo;
+      btnIrApp.href = "./?codigo=" + encodeURIComponent(datos.codigo);
+
+      vistaForm.classList.add("hidden");
+      vistaSinStock.classList.add("hidden");
+      vistaExito.classList.remove("hidden");
+    }
+
+    function obtenerGuardadoLocal() {
+      try {
+        const raw = localStorage.getItem(CLAVE_PRUEBA_LOCAL);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.codigo) return parsed;
+        return null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Si esta persona ya retiró su código desde este teléfono, se lo vuelve a mostrar sin gastar otro
+    const previo = obtenerGuardadoLocal();
+    if (previo) {
+      mostrarCodigoEntregado(previo);
+    }
+
+    btnCopiarCodigo.addEventListener("click", async () => {
+      if (!codigoActual) return;
+      try {
+        await navigator.clipboard.writeText(codigoActual);
+        mostrarToast("Código copiado: " + codigoActual);
+      } catch (e) {
+        prompt("Copiá tu código:", codigoActual);
+      }
+    });
+
+    formSolicitud.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      formError.classList.remove("visible");
+
+      const nombre = inputNombre.value.trim().slice(0, 70);
+      const whatsapp = inputWhatsapp.value.trim().slice(0, 25);
+      const soloDigitos = whatsapp.replace(/\D/g, "");
+
+      if (nombre.length < 2) {
+        mostrarError("Ingresá tu nombre para continuar.");
+        return;
+      }
+      if (soloDigitos.length < 6) {
+        mostrarError("Ingresá un número de WhatsApp válido (mínimo 6 dígitos).");
+        return;
+      }
+
+      btnPedir.disabled = true;
+      btnPedir.textContent = "Asignando tu código...";
+
+      try {
+        const snap = await db
+          .collection("codigos_acceso")
+          .where("estadoLote", "==", "DISPONIBLE")
+          .limit(3)
+          .get();
+
+        if (snap.empty) {
+          vistaForm.classList.add("hidden");
+          vistaSinStock.classList.remove("hidden");
+          return;
+        }
+
+        let asignado = null;
+
+        for (const docSnap of snap.docs) {
+          const docRef = db.collection("codigos_acceso").doc(docSnap.id);
+          try {
+            const resultado = await db.runTransaction(async (tx) => {
+              const actual = await tx.get(docRef);
+              if (!actual.exists) return null;
+              const data = actual.data();
+
+              if (
+                data.activo !== true ||
+                data.usado === true ||
+                data.estadoLote !== "DISPONIBLE"
+              ) {
+                return null;
+              }
+
+              const notaFinal = (nombre + " · " + whatsapp + " (Auto)").slice(0, 135);
+
+              tx.update(docRef, {
+                estadoLote: "ENTREGADO",
+                entregadoA: nombre,
+                entregadoWhatsapp: whatsapp,
+                entregadoEn: firebase.firestore.FieldValue.serverTimestamp(),
+                nota: notaFinal
+              });
+
+              return {
+                codigo: docSnap.id,
+                duracionHoras: data.duracionHoras || 48,
+                nombre: nombre
+              };
+            });
+
+            if (resultado) {
+              asignado = resultado;
+              break;
+            }
+          } catch (txErr) {
+            // Si otro usuario tomó justo ese documento en el mismo instante, prueba el siguiente
+          }
+        }
+
+        if (!asignado) {
+          vistaForm.classList.add("hidden");
+          vistaSinStock.classList.remove("hidden");
+          return;
+        }
+
+        try {
+          localStorage.setItem(CLAVE_PRUEBA_LOCAL, JSON.stringify(asignado));
+        } catch (e) {}
+
+        mostrarCodigoEntregado(asignado);
+      } catch (err) {
+        mostrarError("No pudimos conectar en este momento. Verificá tu conexión e intentá de nuevo.");
+      } finally {
+        btnPedir.disabled = false;
+        btnPedir.textContent = "Obtener mi código gratis de 48 hs";
+      }
+    });
+  </script>
+</body>
+</html>
