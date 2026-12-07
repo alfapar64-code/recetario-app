@@ -135,7 +135,7 @@
     }
 
     .btn:disabled {
-      opacity: 0.6;
+      opacity: 0.5;
       cursor: not-allowed;
     }
 
@@ -442,7 +442,7 @@
         </div>
       </div>
 
-      <!-- NUEVA SECCIÓN: STOCK AUTOMÁTICO PARA prueba.html -->
+      <!-- STOCK AUTOMÁTICO PARA prueba.html -->
       <section class="card card-auto">
         <h2>🤖 Stock Automático de Pruebas (para prueba.html)</h2>
         <div class="stock-banner">
@@ -533,9 +533,12 @@
 
       <!-- HISTORIAL -->
       <section class="card">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap;">
           <h2 style="margin-bottom: 0;">Historial y Control de Stock</h2>
-          <button id="btn-recargar" class="btn btn-secondary btn-small">Actualizar lista</button>
+          <div class="actions-row">
+            <button id="btn-limpiar-vencidos" class="btn btn-danger btn-small" disabled>Limpiar vencidos (0)</button>
+            <button id="btn-recargar" class="btn btn-secondary btn-small">Actualizar lista</button>
+          </div>
         </div>
 
         <div id="filters-row" class="filters-row">
@@ -579,6 +582,7 @@
     const ultimoCodigoEl = document.getElementById("ultimo-codigo");
     const listaCodigosEl = document.getElementById("lista-codigos");
     const filtersRow = document.getElementById("filters-row");
+    const btnLimpiarVencidos = document.getElementById("btn-limpiar-vencidos");
     const toastEl = document.getElementById("toast");
 
     let ultimoCodigoGenerado = "";
@@ -638,7 +642,6 @@
     function armarLinkSeguimientoWa(telefonoRaw, nombreRaw) {
       let digitos = String(telefonoRaw || "").replace(/\D/g, "");
       if (!digitos) return null;
-      // Si es número argentino local sin código de país (ej. 1123456789 o 011...), agrega 549
       if (digitos.startsWith("0")) digitos = digitos.slice(1);
       if (digitos.length === 10) digitos = "549" + digitos;
       const saludo = nombreRaw
@@ -723,33 +726,33 @@
           : null;
 
       if (data.activo !== true) {
-        return { texto: "Revocado", clase: "badge-revocado", tipo: "inactivo", pruebaVencida: false, vencePruebaMs: null };
+        return { texto: "Revocado", clase: "badge-revocado", tipo: "inactivo", pruebaVencida: false, vencido: false, vencePruebaMs: null };
       }
 
       if (data.usado === true) {
         if (duracion && data.usadoEn && typeof data.usadoEn.toDate === "function") {
           const vencePruebaMs = data.usadoEn.toDate().getTime() + duracion * 3600 * 1000;
           if (Date.now() >= vencePruebaMs) {
-            return { texto: "Prueba vencida", clase: "badge-expirado", tipo: "inactivo", pruebaVencida: true, vencePruebaMs };
+            return { texto: "Prueba vencida", clase: "badge-expirado", tipo: "inactivo", pruebaVencida: true, vencido: true, vencePruebaMs };
           }
-          return { texto: "En prueba (" + duracion + " h)", clase: "badge-prueba", tipo: "usado", pruebaVencida: false, vencePruebaMs };
+          return { texto: "En prueba (" + duracion + " h)", clase: "badge-prueba", tipo: "usado", pruebaVencida: false, vencido: false, vencePruebaMs };
         }
-        return { texto: "Usado", clase: "badge-usado", tipo: "usado", pruebaVencida: false, vencePruebaMs: null };
+        return { texto: "Usado", clase: "badge-usado", tipo: "usado", pruebaVencida: false, vencido: false, vencePruebaMs: null };
       }
 
       if (data.expiraEn && typeof data.expiraEn.toDate === "function" && data.expiraEn.toDate().getTime() < Date.now()) {
-        return { texto: "Expirado", clase: "badge-expirado", tipo: "inactivo", pruebaVencida: false, vencePruebaMs: null };
+        return { texto: "Expirado", clase: "badge-expirado", tipo: "inactivo", pruebaVencida: false, vencido: true, vencePruebaMs: null };
       }
 
       if (data.estadoLote === "DISPONIBLE") {
-        return { texto: "Stock auto", clase: "badge-stock", tipo: "stock", pruebaVencida: false, vencePruebaMs: null };
+        return { texto: "Stock auto", clase: "badge-stock", tipo: "stock", pruebaVencida: false, vencido: false, vencePruebaMs: null };
       }
 
       if (data.estadoLote === "ENTREGADO") {
-        return { texto: "Entregado (sin activar)", clase: "badge-entregado", tipo: "entregado", pruebaVencida: false, vencePruebaMs: null };
+        return { texto: "Entregado (sin activar)", clase: "badge-entregado", tipo: "entregado", pruebaVencida: false, vencido: false, vencePruebaMs: null };
       }
 
-      return { texto: "Disponible", clase: "badge-disponible", tipo: "disponible", pruebaVencida: false, vencePruebaMs: null };
+      return { texto: "Disponible", clase: "badge-disponible", tipo: "disponible", pruebaVencida: false, vencido: false, vencePruebaMs: null };
     }
 
     function renderizarLista() {
@@ -844,6 +847,10 @@
         if (stock <= 3) cardStock.classList.add("alerta");
         else cardStock.classList.remove("alerta");
 
+        const vencidosCount = todosLosCodigos.filter((item) => item.est.vencido).length;
+        btnLimpiarVencidos.textContent = "Limpiar vencidos (" + vencidosCount + ")";
+        btnLimpiarVencidos.disabled = vencidosCount === 0;
+
         renderizarLista();
       } catch (err) {
         listaCodigosEl.innerHTML = `<div class="error-box visible">Error al leer códigos: ${escapeHtml(err.message)}</div>`;
@@ -857,6 +864,52 @@
       filtersRow.querySelectorAll(".filter-pill").forEach((el) => el.classList.remove("active"));
       pill.classList.add("active");
       renderizarLista();
+    });
+
+    btnLimpiarVencidos.addEventListener("click", async () => {
+      const vencidos = todosLosCodigos.filter((item) => item.est.vencido);
+      if (!vencidos.length) {
+        mostrarToast("No hay códigos vencidos para eliminar");
+        return;
+      }
+
+      const descripcionCantidad =
+        vencidos.length === 1
+          ? "el único código vencido"
+          : "los " + vencidos.length + " códigos vencidos";
+
+      const mensajeConfirm =
+        "¿Eliminar permanentemente " +
+        descripcionCantidad +
+        " (pruebas caducadas y códigos expirados)?\n\n" +
+        "No se tocarán tus códigos definitivos, pruebas en curso, entregados, stock libre ni revocados.";
+
+      if (!confirm(mensajeConfirm)) return;
+
+      btnLimpiarVencidos.disabled = true;
+      btnLimpiarVencidos.textContent = "Eliminando...";
+
+      try {
+        const TAM_LOTE = 400;
+        for (let i = 0; i < vencidos.length; i += TAM_LOTE) {
+          const bloque = vencidos.slice(i, i + TAM_LOTE);
+          const batch = db.batch();
+          bloque.forEach((item) => {
+            batch.delete(db.collection("codigos_acceso").doc(item.id));
+          });
+          await batch.commit();
+        }
+
+        mostrarToast(
+          vencidos.length === 1
+            ? "Se eliminó 1 código vencido"
+            : "Se eliminaron " + vencidos.length + " códigos vencidos"
+        );
+        await cargarCodigos();
+      } catch (err) {
+        alert("No se pudieron eliminar los códigos vencidos: " + err.message);
+        await cargarCodigos();
+      }
     });
 
     document.getElementById("btn-copiar-dispensador").addEventListener("click", () => {
