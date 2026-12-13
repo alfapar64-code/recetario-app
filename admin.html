@@ -311,6 +311,11 @@
       font-size: 0.86rem;
     }
 
+    .card-search {
+      padding: 14px 16px;
+      border: 1.5px solid #cfdcd1;
+    }
+
     .search-bar-wrap {
       display: flex;
       align-items: center;
@@ -319,8 +324,24 @@
       border: 1.5px solid #cfdcd1;
       border-radius: 12px;
       padding: 6px 8px 6px 12px;
-      margin-bottom: 10px;
+      margin-bottom: 0;
       transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .quick-search-results {
+      display: none;
+      margin-top: 10px;
+      max-height: 420px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .quick-search-results.visible {
+      display: block;
+    }
+
+    .quick-search-results .code-item:last-child {
+      margin-bottom: 0;
     }
 
     .search-bar-wrap:focus-within {
@@ -361,7 +382,8 @@
     .search-summary {
       font-size: 0.8rem;
       color: #667568;
-      margin-bottom: 10px;
+      margin-top: 8px;
+      margin-bottom: 0;
       display: none;
     }
 
@@ -531,6 +553,23 @@
         </button>
       </div>
 
+      <!-- BUSCADOR RÁPIDO POR NOMBRE, WHATSAPP O CÓDIGO -->
+      <section class="card card-search" aria-label="Buscador rápido de clientes y códigos">
+        <div class="search-bar-wrap">
+          <span aria-hidden="true">🔎</span>
+          <input
+            id="buscar-codigo"
+            class="search-bar-input"
+            type="search"
+            placeholder="Buscar cliente por nombre, WhatsApp o código (ej: María Pérez)..."
+            autocomplete="off"
+          />
+          <button id="btn-limpiar-busqueda" type="button" class="search-clear-btn">✕ Limpiar</button>
+        </div>
+        <div id="search-summary" class="search-summary"></div>
+        <div id="resultados-busqueda-rapida" class="quick-search-results"></div>
+      </section>
+
       <!-- STOCK AUTOMÁTICO PARA prueba.html -->
       <section class="card card-auto">
         <h2>🤖 Stock Automático de Pruebas (para prueba.html)</h2>
@@ -630,19 +669,6 @@
           </div>
         </div>
 
-        <div class="search-bar-wrap">
-          <span aria-hidden="true">🔎</span>
-          <input
-            id="buscar-codigo"
-            class="search-bar-input"
-            type="search"
-            placeholder="Buscar por nombre, WhatsApp o código (ej: María Pérez)..."
-            autocomplete="off"
-          />
-          <button id="btn-limpiar-busqueda" type="button" class="search-clear-btn">✕ Limpiar</button>
-        </div>
-        <div id="search-summary" class="search-summary"></div>
-
         <div id="filters-row" class="filters-row">
           <button class="filter-pill active" data-filtro="todos">Todos</button>
           <button class="filter-pill" data-filtro="definitivo">Definitivos</button>
@@ -689,6 +715,7 @@
     const inputBuscarCodigo = document.getElementById("buscar-codigo");
     const btnLimpiarBusqueda = document.getElementById("btn-limpiar-busqueda");
     const searchSummaryEl = document.getElementById("search-summary");
+    const resultadosBusquedaEl = document.getElementById("resultados-busqueda-rapida");
     const filtersRow = document.getElementById("filters-row");
     const btnLimpiarVencidos = document.getElementById("btn-limpiar-vencidos");
     const toastEl = document.getElementById("toast");
@@ -919,10 +946,94 @@
       return false;
     }
 
-    function renderizarLista() {
+    function crearTarjetaCodigo({ id, data, est }) {
+      const duracion =
+        typeof data.duracionHoras === "number" && data.duracionHoras > 0
+          ? data.duracionHoras
+          : null;
+
+      const div = document.createElement("div");
+      div.className = "code-item";
+
+      const notaHtml = data.nota ? ` · <b>${escapeHtml(data.nota)}</b>` : "";
+      const expTexto = data.expiraEn ? `Canjeable hasta: ${formatearFecha(data.expiraEn)}` : "Sin vencimiento de canje";
+      const entregadoTexto = data.entregadoEn ? ` · Retirado: ${formatearFecha(data.entregadoEn)}` : "";
+      const usoTexto = data.usadoEn ? ` · Activado: ${formatearFecha(data.usadoEn)}` : "";
+      const pruebaTexto = est.vencePruebaMs
+        ? `<br>${est.pruebaVencida ? "Prueba venció" : "Prueba vence"}: <b>${formatearFecha(est.vencePruebaMs)}</b>`
+        : "";
+
+      const tipoBadge = duracion
+        ? `<span class="badge badge-tipo-prueba">Prueba ${duracion} h</span>`
+        : `<span class="badge badge-tipo-definitivo">Definitivo</span>`;
+
+      const puedeHacerDefinitivo = duracion && data.activo === true && !est.pruebaVencida;
+      const linkWaCliente = data.entregadoWhatsapp
+        ? armarLinkSeguimientoWa(data.entregadoWhatsapp, data.entregadoA)
+        : null;
+
+      const loteAttr = escapeHtml(data.estadoLote || "");
+
+      div.innerHTML = `
+        <div class="code-main">
+          <div class="code-title-row">
+            <span class="code-text">${escapeHtml(id)}</span>
+            <span class="badge ${est.clase}">${est.texto}</span>
+            ${tipoBadge}
+          </div>
+          <div class="code-meta">
+            Creado: ${formatearFecha(data.creadoEn)}${notaHtml}<br>
+            ${expTexto}${entregadoTexto}${usoTexto}${pruebaTexto}
+          </div>
+        </div>
+        <div class="actions-row">
+          ${linkWaCliente ? `<a class="btn btn-ws btn-small" href="${linkWaCliente}" target="_blank" rel="noopener">Escribir WhatsApp</a>` : ""}
+          ${(est.tipo === "disponible" || est.tipo === "entregado") ? `<button class="btn btn-secondary btn-small" data-accion="ws" data-id="${escapeHtml(id)}" data-duracion="${duracion || 0}">Copiar invitación</button>` : ""}
+          ${puedeHacerDefinitivo ? `<button class="btn btn-upgrade btn-small" data-accion="definitivo" data-id="${escapeHtml(id)}">Hacer definitivo</button>` : ""}
+          ${data.activo === true ? `<button class="btn btn-danger btn-small" data-accion="revocar" data-id="${escapeHtml(id)}" data-lote="${loteAttr}">${data.usado ? "Revocar acceso" : "Desactivar"}</button>` : `<button class="btn btn-secondary btn-small" data-accion="reactivar" data-id="${escapeHtml(id)}" data-lote="${loteAttr}">Reactivar</button>`}
+          <button class="btn btn-danger btn-small" data-accion="borrar" data-id="${escapeHtml(id)}">Eliminar</button>
+        </div>
+      `;
+      return div;
+    }
+
+    function renderizarBusquedaRapida() {
       const consultaOriginal = textoBusqueda.trim();
       const consultaNorm = normalizarTexto(consultaOriginal);
       const consultaDigitos = consultaOriginal.replace(/\D/g, "");
+
+      resultadosBusquedaEl.innerHTML = "";
+
+      if (!consultaNorm) {
+        searchSummaryEl.textContent = "";
+        searchSummaryEl.classList.remove("visible");
+        resultadosBusquedaEl.classList.remove("visible");
+        return;
+      }
+
+      const encontrados = todosLosCodigos.filter((item) =>
+        coincideBusqueda(item, consultaNorm, consultaDigitos)
+      );
+
+      const etiquetaCant = encontrados.length === 1 ? "1 resultado" : encontrados.length + " resultados";
+      searchSummaryEl.textContent = "Mostrando " + etiquetaCant + " para «" + consultaOriginal + "» en todo el historial.";
+      searchSummaryEl.classList.add("visible");
+
+      if (!encontrados.length) {
+        resultadosBusquedaEl.innerHTML =
+          '<p style="color:#667568; font-size:0.88rem; padding:4px 2px;">No se encontró ningún código que coincida con «' +
+          escapeHtml(consultaOriginal) +
+          '».</p>';
+      } else {
+        encontrados.forEach((item) => {
+          resultadosBusquedaEl.appendChild(crearTarjetaCodigo(item));
+        });
+      }
+      resultadosBusquedaEl.classList.add("visible");
+    }
+
+    function renderizarLista() {
+      renderizarBusquedaRapida();
 
       let filtrados = todosLosCodigos;
       if (filtroActual === "definitivo") {
@@ -931,75 +1042,14 @@
         filtrados = todosLosCodigos.filter((item) => item.est.tipo === filtroActual);
       }
 
-      if (consultaNorm) {
-        filtrados = filtrados.filter((item) => coincideBusqueda(item, consultaNorm, consultaDigitos));
-        const etiquetaCant = filtrados.length === 1 ? "1 resultado" : filtrados.length + " resultados";
-        const ambito = filtroActual === "todos" ? "en todo el historial" : "en el filtro actual";
-        searchSummaryEl.textContent = "Mostrando " + etiquetaCant + " para «" + consultaOriginal + "» " + ambito + ".";
-        searchSummaryEl.classList.add("visible");
-      } else {
-        searchSummaryEl.textContent = "";
-        searchSummaryEl.classList.remove("visible");
-      }
-
       if (!filtrados.length) {
-        const msgVacio = consultaNorm
-          ? 'No se encontró ningún código que coincida con «' + escapeHtml(consultaOriginal) + '».'
-          : "No hay códigos en esta vista.";
-        listaCodigosEl.innerHTML = '<p style="color:#667568; font-size:0.9rem;">' + msgVacio + "</p>";
+        listaCodigosEl.innerHTML = '<p style="color:#667568; font-size:0.9rem;">No hay códigos en esta vista.</p>';
         return;
       }
 
       listaCodigosEl.innerHTML = "";
-      filtrados.forEach(({ id, data, est }) => {
-        const duracion =
-          typeof data.duracionHoras === "number" && data.duracionHoras > 0
-            ? data.duracionHoras
-            : null;
-
-        const div = document.createElement("div");
-        div.className = "code-item";
-
-        const notaHtml = data.nota ? ` · <b>${escapeHtml(data.nota)}</b>` : "";
-        const expTexto = data.expiraEn ? `Canjeable hasta: ${formatearFecha(data.expiraEn)}` : "Sin vencimiento de canje";
-        const entregadoTexto = data.entregadoEn ? ` · Retirado: ${formatearFecha(data.entregadoEn)}` : "";
-        const usoTexto = data.usadoEn ? ` · Activado: ${formatearFecha(data.usadoEn)}` : "";
-        const pruebaTexto = est.vencePruebaMs
-          ? `<br>${est.pruebaVencida ? "Prueba venció" : "Prueba vence"}: <b>${formatearFecha(est.vencePruebaMs)}</b>`
-          : "";
-
-        const tipoBadge = duracion
-          ? `<span class="badge badge-tipo-prueba">Prueba ${duracion} h</span>`
-          : `<span class="badge badge-tipo-definitivo">Definitivo</span>`;
-
-        const puedeHacerDefinitivo = duracion && data.activo === true && !est.pruebaVencida;
-        const linkWaCliente = data.entregadoWhatsapp
-          ? armarLinkSeguimientoWa(data.entregadoWhatsapp, data.entregadoA)
-          : null;
-
-        const loteAttr = escapeHtml(data.estadoLote || "");
-
-        div.innerHTML = `
-          <div class="code-main">
-            <div class="code-title-row">
-              <span class="code-text">${escapeHtml(id)}</span>
-              <span class="badge ${est.clase}">${est.texto}</span>
-              ${tipoBadge}
-            </div>
-            <div class="code-meta">
-              Creado: ${formatearFecha(data.creadoEn)}${notaHtml}<br>
-              ${expTexto}${entregadoTexto}${usoTexto}${pruebaTexto}
-            </div>
-          </div>
-          <div class="actions-row">
-            ${linkWaCliente ? `<a class="btn btn-ws btn-small" href="${linkWaCliente}" target="_blank" rel="noopener">Escribir WhatsApp</a>` : ""}
-            ${(est.tipo === "disponible" || est.tipo === "entregado") ? `<button class="btn btn-secondary btn-small" data-accion="ws" data-id="${escapeHtml(id)}" data-duracion="${duracion || 0}">Copiar invitación</button>` : ""}
-            ${puedeHacerDefinitivo ? `<button class="btn btn-upgrade btn-small" data-accion="definitivo" data-id="${escapeHtml(id)}">Hacer definitivo</button>` : ""}
-            ${data.activo === true ? `<button class="btn btn-danger btn-small" data-accion="revocar" data-id="${escapeHtml(id)}" data-lote="${loteAttr}">${data.usado ? "Revocar acceso" : "Desactivar"}</button>` : `<button class="btn btn-secondary btn-small" data-accion="reactivar" data-id="${escapeHtml(id)}" data-lote="${loteAttr}">Reactivar</button>`}
-            <button class="btn btn-danger btn-small" data-accion="borrar" data-id="${escapeHtml(id)}">Eliminar</button>
-          </div>
-        `;
-        listaCodigosEl.appendChild(div);
+      filtrados.forEach((item) => {
+        listaCodigosEl.appendChild(crearTarjetaCodigo(item));
       });
     }
 
@@ -1061,18 +1111,14 @@
       textoBusqueda = inputBuscarCodigo.value;
       const tieneTexto = textoBusqueda.trim().length > 0;
       btnLimpiarBusqueda.classList.toggle("visible", tieneTexto);
-      if (tieneTexto && filtroActual !== "todos") {
-        filtroActual = "todos";
-        actualizarIndicadoresFiltro();
-      }
-      renderizarLista();
+      renderizarBusquedaRapida();
     });
 
     btnLimpiarBusqueda.addEventListener("click", () => {
       textoBusqueda = "";
       inputBuscarCodigo.value = "";
       btnLimpiarBusqueda.classList.remove("visible");
-      renderizarLista();
+      renderizarBusquedaRapida();
       inputBuscarCodigo.focus();
     });
 
@@ -1265,7 +1311,7 @@
 
     document.getElementById("btn-recargar").addEventListener("click", cargarCodigos);
 
-    listaCodigosEl.addEventListener("click", async (e) => {
+    async function manejarAccionCodigo(e) {
       const btn = e.target.closest("button[data-accion]");
       if (!btn) return;
       const accion = btn.dataset.accion;
@@ -1298,7 +1344,10 @@
         mostrarToast("Código " + id + " eliminado");
         cargarCodigos();
       }
-    });
+    }
+
+    listaCodigosEl.addEventListener("click", manejarAccionCodigo);
+    resultadosBusquedaEl.addEventListener("click", manejarAccionCodigo);
 
     auth.onAuthStateChanged((user) => {
       if (user) {
