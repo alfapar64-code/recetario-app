@@ -230,12 +230,18 @@
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       gap: 10px;
       margin-bottom: 16px;
     }
 
-    @media (max-width: 680px) {
+    @media (max-width: 760px) {
+      .stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
       .stats-grid {
         grid-template-columns: repeat(2, 1fr);
       }
@@ -243,10 +249,31 @@
 
     .stat-card {
       background: #ffffff;
+      border: 1.5px solid transparent;
       border-radius: 12px;
       padding: 13px 10px;
       text-align: center;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      cursor: pointer;
+      width: 100%;
+      font: inherit;
+      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      border-color: #2e7d32;
+      box-shadow: 0 5px 14px rgba(46, 125, 50, 0.16);
+    }
+
+    .stat-card:active {
+      transform: scale(0.98);
+    }
+
+    .stat-card.active {
+      border-color: #2e7d32;
+      background: #edf7ee;
+      box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.16);
     }
 
     .stat-card.alerta {
@@ -282,6 +309,64 @@
       padding: 12px 14px;
       margin-bottom: 14px;
       font-size: 0.86rem;
+    }
+
+    .search-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1.5px solid #cfdcd1;
+      border-radius: 12px;
+      padding: 6px 8px 6px 12px;
+      margin-bottom: 10px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .search-bar-wrap:focus-within {
+      border-color: #2e7d32;
+      box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.16);
+    }
+
+    .search-bar-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      font-size: 0.92rem;
+      color: #263329;
+      background: transparent;
+      padding: 4px 0;
+    }
+
+    .search-clear-btn {
+      border: 1px solid #cfdcd1;
+      background: #edf7ee;
+      color: #2e7d32;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: none;
+    }
+
+    .search-clear-btn.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .search-summary {
+      font-size: 0.8rem;
+      color: #667568;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .search-summary.visible {
+      display: block;
     }
 
     .filters-row {
@@ -419,27 +504,31 @@
         <button id="btn-logout" class="btn btn-logout">Cerrar sesión</button>
       </header>
 
-      <div class="stats-grid">
-        <div id="card-stat-stock" class="stat-card">
+      <div id="stats-grid" class="stats-grid">
+        <button id="card-stat-stock" type="button" class="stat-card" data-filtro="stock" title="Ver detalle de stock automático libre">
           <div id="stat-stock" class="stat-num">0</div>
           <div class="stat-label">Stock auto libre</div>
-        </div>
-        <div class="stat-card">
+        </button>
+        <button type="button" class="stat-card" data-filtro="entregado" title="Ver detalle de entregados sin activar">
           <div id="stat-entregados" class="stat-num">0</div>
           <div class="stat-label">Entregados (sin activar)</div>
-        </div>
-        <div class="stat-card">
+        </button>
+        <button type="button" class="stat-card" data-filtro="usado" title="Ver detalle de códigos en prueba o usados">
           <div id="stat-usados" class="stat-num">0</div>
           <div class="stat-label">En prueba / Usados</div>
-        </div>
-        <div class="stat-card">
+        </button>
+        <button type="button" class="stat-card" data-filtro="definitivo" title="Ver solo códigos definitivos activos">
+          <div id="stat-definitivos" class="stat-num">0</div>
+          <div class="stat-label">Definitivos</div>
+        </button>
+        <button type="button" class="stat-card" data-filtro="disponible" title="Ver detalle de códigos manuales libres">
           <div id="stat-disponibles" class="stat-num">0</div>
           <div class="stat-label">Manuales libres</div>
-        </div>
-        <div class="stat-card">
+        </button>
+        <button type="button" class="stat-card" data-filtro="inactivo" title="Ver detalle de vencidos o revocados">
           <div id="stat-inactivos" class="stat-num">0</div>
           <div class="stat-label">Vencidos / Revocados</div>
-        </div>
+        </button>
       </div>
 
       <!-- STOCK AUTOMÁTICO PARA prueba.html -->
@@ -532,7 +621,7 @@
       </section>
 
       <!-- HISTORIAL -->
-      <section class="card">
+      <section id="seccion-historial" class="card">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap;">
           <h2 style="margin-bottom: 0;">Historial y Control de Stock</h2>
           <div class="actions-row">
@@ -541,8 +630,22 @@
           </div>
         </div>
 
+        <div class="search-bar-wrap">
+          <span aria-hidden="true">🔎</span>
+          <input
+            id="buscar-codigo"
+            class="search-bar-input"
+            type="search"
+            placeholder="Buscar por nombre, WhatsApp o código (ej: María Pérez)..."
+            autocomplete="off"
+          />
+          <button id="btn-limpiar-busqueda" type="button" class="search-clear-btn">✕ Limpiar</button>
+        </div>
+        <div id="search-summary" class="search-summary"></div>
+
         <div id="filters-row" class="filters-row">
           <button class="filter-pill active" data-filtro="todos">Todos</button>
+          <button class="filter-pill" data-filtro="definitivo">Definitivos</button>
           <button class="filter-pill" data-filtro="stock">Stock libre</button>
           <button class="filter-pill" data-filtro="entregado">Entregados (sin activar)</button>
           <button class="filter-pill" data-filtro="usado">En prueba / Usados</button>
@@ -581,6 +684,11 @@
     const ultimoTipoLabel = document.getElementById("ultimo-tipo-label");
     const ultimoCodigoEl = document.getElementById("ultimo-codigo");
     const listaCodigosEl = document.getElementById("lista-codigos");
+    const statsGrid = document.getElementById("stats-grid");
+    const seccionHistorial = document.getElementById("seccion-historial");
+    const inputBuscarCodigo = document.getElementById("buscar-codigo");
+    const btnLimpiarBusqueda = document.getElementById("btn-limpiar-busqueda");
+    const searchSummaryEl = document.getElementById("search-summary");
     const filtersRow = document.getElementById("filters-row");
     const btnLimpiarVencidos = document.getElementById("btn-limpiar-vencidos");
     const toastEl = document.getElementById("toast");
@@ -589,6 +697,7 @@
     let ultimaDuracionHoras = null;
     let todosLosCodigos = [];
     let filtroActual = "todos";
+    let textoBusqueda = "";
 
     const urlGuardada = localStorage.getItem("recetario_admin_url");
     if (urlGuardada) {
@@ -725,43 +834,119 @@
           ? data.duracionHoras
           : null;
 
+      const esDef = !duracion;
+
       if (data.activo !== true) {
-        return { texto: "Revocado", clase: "badge-revocado", tipo: "inactivo", pruebaVencida: false, vencido: false, vencePruebaMs: null };
+        return { texto: "Revocado", clase: "badge-revocado", tipo: "inactivo", esDefinitivo: false, pruebaVencida: false, vencido: false, vencePruebaMs: null };
       }
 
       if (data.usado === true) {
         if (duracion && data.usadoEn && typeof data.usadoEn.toDate === "function") {
           const vencePruebaMs = data.usadoEn.toDate().getTime() + duracion * 3600 * 1000;
           if (Date.now() >= vencePruebaMs) {
-            return { texto: "Prueba vencida", clase: "badge-expirado", tipo: "inactivo", pruebaVencida: true, vencido: true, vencePruebaMs };
+            return { texto: "Prueba vencida", clase: "badge-expirado", tipo: "inactivo", esDefinitivo: false, pruebaVencida: true, vencido: true, vencePruebaMs };
           }
-          return { texto: "En prueba (" + duracion + " h)", clase: "badge-prueba", tipo: "usado", pruebaVencida: false, vencido: false, vencePruebaMs };
+          return { texto: "En prueba (" + duracion + " h)", clase: "badge-prueba", tipo: "usado", esDefinitivo: false, pruebaVencida: false, vencido: false, vencePruebaMs };
         }
-        return { texto: "Usado", clase: "badge-usado", tipo: "usado", pruebaVencida: false, vencido: false, vencePruebaMs: null };
+        return { texto: "Usado", clase: "badge-usado", tipo: "usado", esDefinitivo: esDef, pruebaVencida: false, vencido: false, vencePruebaMs: null };
       }
 
       if (data.expiraEn && typeof data.expiraEn.toDate === "function" && data.expiraEn.toDate().getTime() < Date.now()) {
-        return { texto: "Expirado", clase: "badge-expirado", tipo: "inactivo", pruebaVencida: false, vencido: true, vencePruebaMs: null };
+        return { texto: "Expirado", clase: "badge-expirado", tipo: "inactivo", esDefinitivo: false, pruebaVencida: false, vencido: true, vencePruebaMs: null };
       }
 
       if (data.estadoLote === "DISPONIBLE") {
-        return { texto: "Stock auto", clase: "badge-stock", tipo: "stock", pruebaVencida: false, vencido: false, vencePruebaMs: null };
+        return { texto: "Stock auto", clase: "badge-stock", tipo: "stock", esDefinitivo: esDef, pruebaVencida: false, vencido: false, vencePruebaMs: null };
       }
 
       if (data.estadoLote === "ENTREGADO") {
-        return { texto: "Entregado (sin activar)", clase: "badge-entregado", tipo: "entregado", pruebaVencida: false, vencido: false, vencePruebaMs: null };
+        return { texto: "Entregado (sin activar)", clase: "badge-entregado", tipo: "entregado", esDefinitivo: esDef, pruebaVencida: false, vencido: false, vencePruebaMs: null };
       }
 
-      return { texto: "Disponible", clase: "badge-disponible", tipo: "disponible", pruebaVencida: false, vencido: false, vencePruebaMs: null };
+      return { texto: "Disponible", clase: "badge-disponible", tipo: "disponible", esDefinitivo: esDef, pruebaVencida: false, vencido: false, vencePruebaMs: null };
+    }
+
+    function normalizarTexto(str) {
+      return String(str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
+    }
+
+    function actualizarIndicadoresFiltro() {
+      filtersRow.querySelectorAll(".filter-pill").forEach((el) => {
+        el.classList.toggle("active", el.dataset.filtro === filtroActual);
+      });
+      statsGrid.querySelectorAll(".stat-card[data-filtro]").forEach((el) => {
+        el.classList.toggle("active", el.dataset.filtro === filtroActual);
+      });
+    }
+
+    function aplicarFiltro(nuevoFiltro, opciones) {
+      const opts = opciones || {};
+      filtroActual = nuevoFiltro || "todos";
+      if (opts.limpiarBusqueda) {
+        textoBusqueda = "";
+        inputBuscarCodigo.value = "";
+        btnLimpiarBusqueda.classList.remove("visible");
+      }
+      actualizarIndicadoresFiltro();
+      renderizarLista();
+      if (opts.desplazar && seccionHistorial) {
+        seccionHistorial.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function coincideBusqueda(item, consultaNorm, consultaDigitos) {
+      const campos = [
+        item.id,
+        item.data.entregadoA,
+        item.data.entregadoWhatsapp,
+        item.data.nota,
+        item.est.texto,
+        item.est.esDefinitivo ? "definitivo" : "prueba"
+      ];
+      const combinado = normalizarTexto(campos.join(" "));
+      const palabras = consultaNorm.split(/\s+/).filter(Boolean);
+      const coincidePalabras = palabras.every((p) => combinado.includes(p));
+      if (coincidePalabras) return true;
+
+      if (consultaDigitos.length >= 4) {
+        const digitosRegistro = String((item.data.entregadoWhatsapp || "") + " " + (item.data.nota || "")).replace(/\D/g, "");
+        if (digitosRegistro.includes(consultaDigitos)) return true;
+      }
+      return false;
     }
 
     function renderizarLista() {
-      const filtrados = filtroActual === "todos"
-        ? todosLosCodigos
-        : todosLosCodigos.filter((item) => item.est.tipo === filtroActual);
+      const consultaOriginal = textoBusqueda.trim();
+      const consultaNorm = normalizarTexto(consultaOriginal);
+      const consultaDigitos = consultaOriginal.replace(/\D/g, "");
+
+      let filtrados = todosLosCodigos;
+      if (filtroActual === "definitivo") {
+        filtrados = todosLosCodigos.filter((item) => item.est.esDefinitivo);
+      } else if (filtroActual !== "todos") {
+        filtrados = todosLosCodigos.filter((item) => item.est.tipo === filtroActual);
+      }
+
+      if (consultaNorm) {
+        filtrados = filtrados.filter((item) => coincideBusqueda(item, consultaNorm, consultaDigitos));
+        const etiquetaCant = filtrados.length === 1 ? "1 resultado" : filtrados.length + " resultados";
+        const ambito = filtroActual === "todos" ? "en todo el historial" : "en el filtro actual";
+        searchSummaryEl.textContent = "Mostrando " + etiquetaCant + " para «" + consultaOriginal + "» " + ambito + ".";
+        searchSummaryEl.classList.add("visible");
+      } else {
+        searchSummaryEl.textContent = "";
+        searchSummaryEl.classList.remove("visible");
+      }
 
       if (!filtrados.length) {
-        listaCodigosEl.innerHTML = '<p style="color:#667568; font-size:0.9rem;">No hay códigos en esta vista.</p>';
+        const msgVacio = consultaNorm
+          ? 'No se encontró ningún código que coincida con «' + escapeHtml(consultaOriginal) + '».'
+          : "No hay códigos en esta vista.";
+        listaCodigosEl.innerHTML = '<p style="color:#667568; font-size:0.9rem;">' + msgVacio + "</p>";
         return;
       }
 
@@ -822,13 +1007,15 @@
       listaCodigosEl.textContent = "Cargando códigos...";
       try {
         const snap = await db.collection("codigos_acceso").orderBy("creadoEn", "desc").get();
-        let stock = 0, entregados = 0, disponibles = 0, usados = 0, inactivos = 0;
+        let stock = 0, entregados = 0, disponibles = 0, usados = 0, inactivos = 0, definitivos = 0;
         todosLosCodigos = [];
 
         snap.forEach((doc) => {
           const data = doc.data();
           const est = estadoDeCodigo(data);
           todosLosCodigos.push({ id: doc.id, data, est });
+
+          if (est.esDefinitivo) definitivos++;
 
           if (est.tipo === "stock") stock++;
           else if (est.tipo === "entregado") entregados++;
@@ -840,6 +1027,7 @@
         document.getElementById("stat-stock").textContent = stock;
         document.getElementById("stat-entregados").textContent = entregados;
         document.getElementById("stat-usados").textContent = usados;
+        document.getElementById("stat-definitivos").textContent = definitivos;
         document.getElementById("stat-disponibles").textContent = disponibles;
         document.getElementById("stat-inactivos").textContent = inactivos;
 
@@ -860,10 +1048,32 @@
     filtersRow.addEventListener("click", (e) => {
       const pill = e.target.closest(".filter-pill");
       if (!pill) return;
-      filtroActual = pill.dataset.filtro;
-      filtersRow.querySelectorAll(".filter-pill").forEach((el) => el.classList.remove("active"));
-      pill.classList.add("active");
+      aplicarFiltro(pill.dataset.filtro, { limpiarBusqueda: false, desplazar: false });
+    });
+
+    statsGrid.addEventListener("click", (e) => {
+      const card = e.target.closest(".stat-card[data-filtro]");
+      if (!card) return;
+      aplicarFiltro(card.dataset.filtro, { limpiarBusqueda: true, desplazar: true });
+    });
+
+    inputBuscarCodigo.addEventListener("input", () => {
+      textoBusqueda = inputBuscarCodigo.value;
+      const tieneTexto = textoBusqueda.trim().length > 0;
+      btnLimpiarBusqueda.classList.toggle("visible", tieneTexto);
+      if (tieneTexto && filtroActual !== "todos") {
+        filtroActual = "todos";
+        actualizarIndicadoresFiltro();
+      }
       renderizarLista();
+    });
+
+    btnLimpiarBusqueda.addEventListener("click", () => {
+      textoBusqueda = "";
+      inputBuscarCodigo.value = "";
+      btnLimpiarBusqueda.classList.remove("visible");
+      renderizarLista();
+      inputBuscarCodigo.focus();
     });
 
     btnLimpiarVencidos.addEventListener("click", async () => {
